@@ -3,13 +3,13 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: Hexo
-subtitle: ''
-description: ''
-keywords:
-author: John Doe
-language: en
-timezone: ''
+title: NankyuuTetsu's Blog
+subtitle: '「记录技术，分享生活」'
+description: '专注Hexo/前端/博客搭建的技术分享站 | NankyuuTetsu的个人博客'
+keywords: Hexo,Butterfly,技术博客,NankyuuTetsu
+author: NankyuuTetsu
+language: zh-CN
+timezone: 'Asia/Shanghai'
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
