@@ -1,0 +1,145 @@
+/* ============================================================
+   Apple 版式增强层（仅叠加，不改 Firefly 原有设定）
+   配合 theme_color.hue: 340（千早爱音粉）
+   ============================================================ */
+
+/* ---------- 1. 字体：优先系统级苹方 / SF，苹果控制面板的质感 ---------- */
+body,
+.card,
+.post-content,
+.navbar,
+h1, h2, h3, h4 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro SC",
+    "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.012em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 大标题收紧字距，苹果官网的做法 */
+#banner h1,
+.home-text-title,
+.banner-title {
+  letter-spacing: -0.022em !important;
+  line-height: 1.08 !important;
+  font-weight: 700 !important;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.012em;
+}
+
+/* ---------- 2. 圆角统一（超椭圆感：稍大且连续）---------- */
+.card,
+.recent-post-item,
+.post-card,
+#sidebar .card-widget,
+.navbar,
+button,
+.tag,
+a.tag,
+.pagination .page-number {
+  border-radius: 22px !important;
+}
+
+/* 小元素用较小圆角，避免全站一个值显得呆板 */
+.tag, a.tag, .pagination .page-number, .post-meta-tag {
+  border-radius: 999px !important;
+}
+
+/* ---------- 3. 毛玻璃：导航与卡片 ---------- */
+.navbar,
+nav.navbar,
+#navbar {
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.card,
+.recent-post-item,
+.post-card,
+#sidebar .card-widget {
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+  transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1),
+              box-shadow 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.card:hover,
+.recent-post-item:hover,
+.post-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- 4. 留白：苹果式呼吸感 ---------- */
+.container,
+.main-inner,
+.layout,
+#content-inner {
+  padding-left: clamp(16px, 4vw, 64px);
+  padding-right: clamp(16px, 4vw, 64px);
+}
+
+.post-content > * + * {
+  margin-top: 1.15em;
+}
+
+.post-content h2 {
+  margin-top: 2.4em;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- 5. 滚动渐显（苹果官网的 reveal 效果）---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .recent-post-item,
+  .post-card,
+  .card-widget {
+    will-change: opacity, transform;
+  }
+}
+
+/* ---------- 6. 页面无刷新转场（pjax 已启用，这里补动画）---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .main-inner,
+  #content-inner,
+  #post {
+    animation: apple-enter 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+}
+
+@keyframes apple-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 7. 链接与选中的底色（轻微，不抢主题色）---------- */
+::selection {
+  background: rgba(255, 158, 196, 0.32);
+}
+
+/* ---------- 8. 移动端：关掉重毛玻璃，保性能 ---------- */
+@media (max-width: 768px) {
+  .card,
+  .recent-post-item,
+  .post-card,
+  #sidebar .card-widget {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-radius: 18px !important;
+  }
+  .navbar, nav.navbar, #navbar {
+    backdrop-filter: saturate(160%) blur(12px);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+  }
+}
+
+/* ---------- 9. 尊重减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

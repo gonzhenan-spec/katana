@@ -70,12 +70,12 @@ cards:
   # 是否显示卡片边框
   border: true
   # 卡片是否跟随主题色变化
-  follow_theme_hue: false
+  follow_theme_hue: true
 
 # ============================================================
 #  页面内容最大宽度，单位：rem
 # ============================================================
-page_width: 100
+page_width: 88
 
 # ============================================================
 #  Favicon 设置 (对应模板中 theme.favicon.*)
@@ -201,7 +201,7 @@ post_list_layout:
     # 是否启用瀑布流布局
     masonry: false
     # 每列宽度，单位：px
-    column_width: 320
+    column_width: 360
 
 # ============================================================
 #  社交链接 (对应模板中 theme.social.*)
@@ -418,7 +418,7 @@ wallpaper:
   # 通用壁纸设置（所有模式共享）
   common:
     # 全局暗色叠加层透明度 (0.0 - 1.0)
-    dim_opacity: 0.28
+    dim_opacity: 0.18
     # 首页自定义文字
     home_text:
       # 是否启用首页文字
@@ -428,13 +428,13 @@ wallpaper:
       # 主标题文字
       title: "千早爱音 · Anon Chihaya"
       # 主标题字号
-      title_size: "3.8rem"
+      title_size: "5.2rem"
       # 副标题文字（数组形式，随机显示一条）
       subtitle:
         - "In Reddened Chrysalis, I Once Rest"
         - "From Shattered Sky, I Free Fall"
       # 副标题字号
-      subtitle_size: "1.5rem"
+      subtitle_size: "1.35rem"
       # 打字机效果
       typewriter:
         # 是否启用打字机效果
@@ -452,7 +452,7 @@ wallpaper:
       # 是否启用模糊效果
       enable_blur: true
       # 模糊程度，单位：px
-      blur: 5
+      blur: 18
     # 波浪效果
     waves:
       enable:
