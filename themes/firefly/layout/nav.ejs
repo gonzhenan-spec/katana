@@ -1,0 +1,177 @@
+<%
+/**
+ * 导航站 · 逻辑站
+ * 按「使用流程」组织，不是按工具类型分类
+ * 数据源：source/_data/nav.yml（构建时静态渲染，无 JS 依赖）
+ */
+var navData = site.data.nav || {};
+var stages = navData.stages || [];
+var total = stages.reduce(function(n, s){ return n + (s.items ? s.items.length : 0); }, 0);
+%>
+
+<div class="nav-page">
+  <header class="nav-hero">
+    <h1>导航 · 按流程找工具</h1>
+    <p class="nav-sub">不按类型分类，按「你要做什么」组织。共 <strong><%= total %></strong> 个项目，跨 <strong><%= stages.length %></strong> 个环节。</p>
+
+    <div class="nav-search">
+      <input id="navSearch" type="search" placeholder="搜索工具名、用途、标签…" autocomplete="off" spellcheck="false" />
+      <span class="nav-count" id="navCount"></span>
+    </div>
+
+    <nav class="nav-jump">
+      <% stages.forEach(function(s){ %>
+      <a href="#stage-<%= s.id %>" class="jump-chip"><%= s.name %></a>
+      <% }); %>
+    </nav>
+  </header>
+
+  <% stages.forEach(function(stage, si){ %>
+  <section class="nav-stage" id="stage-<%= stage.id %>">
+    <div class="stage-head">
+      <span class="stage-idx"><%= si + 1 %></span>
+      <div class="stage-txt">
+        <h2><%= stage.name %></h2>
+        <p><%= stage.desc %></p>
+      </div>
+    </div>
+
+    <div class="nav-grid">
+      <% (stage.items || []).forEach(function(item){ %>
+      <article class="nav-card" data-search="<%= [item.name, item.role, item.when, item.tags.join(' ')].join(' ').toLowerCase() %>">
+        <div class="card-top">
+          <h3><a href="<%= item.url %>" target="_blank" rel="noopener"><%= item.name %></a></h3>
+          <div class="card-tags">
+            <% item.tags.forEach(function(t){ %><span class="tag"><%= t %></span><% }); %>
+          </div>
+        </div>
+
+        <p class="card-role"><%= item.role %></p>
+
+        <dl class="card-meta">
+          <dt>什么时候用</dt><dd><%= item.when %></dd>
+          <dt>什么时候别用</dt><dd class="skip"><%= item.skip %></dd>
+        </dl>
+      </article>
+      <% }); %>
+    </div>
+  </section>
+  <% }); %>
+</div>
+
+<style>
+/* ============ 导航页 · 零依赖样式 ============ */
+.nav-page{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,52px) clamp(16px,4vw,28px) 80px}
+
+.nav-hero{text-align:center;margin-bottom:clamp(28px,5vw,52px)}
+.nav-hero h1{font-size:clamp(26px,4.2vw,40px);letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.nav-sub{color:#8a7a82;font-size:14.5px;margin:0 0 24px}
+.nav-sub strong{color:#FF6FA5}
+
+.nav-search{position:relative;max-width:480px;margin:0 auto 22px}
+.nav-search input{
+  width:100%;padding:13px 18px;border-radius:14px;border:1px solid rgba(255,158,196,.28);
+  background:rgba(255,255,255,.85);font-size:14.5px;font-family:inherit;color:#3A2B32;
+  outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.nav-search input:focus{border-color:#FF9EC4;box-shadow:0 0 0 4px rgba(255,158,196,.16)}
+.nav-count{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-size:11.5px;color:#FF6FA5;font-weight:600;pointer-events:none;
+}
+
+.nav-jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.jump-chip{
+  font-size:12.5px;padding:6px 14px;border-radius:99px;
+  border:1px solid rgba(255,158,196,.3);background:rgba(255,255,255,.7);
+  color:#b04f78;text-decoration:none;transition:all .16s;
+}
+.jump-chip:hover{background:#FF9EC4;color:#fff;border-color:#FF9EC4}
+
+.nav-stage{margin-bottom:clamp(32px,5vw,56px);scroll-margin-top:80px}
+.stage-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.stage-idx{
+  flex-shrink:0;width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,#FF9EC4,#FF6FA5);color:#fff;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.stage-txt h2{margin:0 0 3px;font-size:19px;letter-spacing:-.015em}
+.stage-txt p{margin:0;font-size:12.5px;color:#9C8A92}
+
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.nav-card{
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,158,196,.16);
+  border-radius:16px;padding:16px 18px;
+  transition:transform .2s cubic-bezier(.22,.61,.36,1),box-shadow .2s,border-color .2s;
+}
+.nav-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(255,158,196,.16);border-color:rgba(255,158,196,.4)}
+.nav-card.hide{display:none}
+
+.card-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px}
+.card-top h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;flex:1}
+.card-top h3 a{color:#3A2B32;text-decoration:none}
+.card-top h3 a:hover{color:#FF6FA5}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0}
+.card-tags .tag{
+  font-size:10.5px;padding:2px 8px;border-radius:99px;
+  background:rgba(255,214,230,.6);color:#b04f78;white-space:nowrap;
+}
+
+.card-role{margin:0 0 12px;font-size:13px;color:#5d4750;line-height:1.6}
+
+.card-meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px}
+.card-meta dt{color:#b9a4ae;white-space:nowrap}
+.card-meta dd{margin:0;color:#6d5b63;line-height:1.55}
+.card-meta dd.skip{color:#c26b6b}
+
+@media(max-width:768px){
+  .nav-grid{grid-template-columns:1fr}
+  .card-meta{grid-template-columns:1fr;gap:2px}
+  .card-meta dt{margin-top:6px}
+}
+</style>
+
+<script>
+/* 搜索：纯前端本地过滤，无网络请求 */
+(function(){
+  var input = document.getElementById('navSearch');
+  var countEl = document.getElementById('navCount');
+  if(!input) return;
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.nav-card'));
+  var stages = Array.prototype.slice.call(document.querySelectorAll('.nav-stage'));
+  var total = cards.length;
+  countEl.textContent = total + ' 项';
+
+  var raf = null;
+  input.addEventListener('input', function(){
+    if(raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function(){
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function(c){
+        var hit = !q || c.dataset.search.indexOf(q) !== -1;
+        c.classList.toggle('hide', !hit);
+        if(hit) shown++;
+      });
+      // 隐藏没有结果的环节
+      stages.forEach(function(s){
+        var visible = s.querySelectorAll('.nav-card:not(.hide)').length;
+        s.style.display = visible ? '' : 'none';
+      });
+      countEl.textContent = q ? (shown + ' / ' + total) : (total + ' 项');
+    });
+  });
+
+  // 快捷键：/ 聚焦搜索
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target.tagName || '').toLowerCase();
+    if(e.key === '/' && tag !== 'input' && tag !== 'textarea'){
+      e.preventDefault(); input.focus();
+    }
+    if(e.key === 'Escape' && document.activeElement === input){
+      input.value = ''; input.dispatchEvent(new Event('input')); input.blur();
+    }
+  });
+})();
+</script>

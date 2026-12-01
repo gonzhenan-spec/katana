@@ -134,6 +134,7 @@
   <div class="logo"><i></i>博客编辑器</div>
   <div class="tabs">
     <button class="tab on" data-view="editor">写文章</button>
+    <button class="tab" data-view="nav">导航</button>
     <button class="tab" data-view="config">配置</button>
   </div>
   <div class="spacer"></div>
@@ -165,6 +166,7 @@
     </div>
   </div>
 
+  <div class="config hidden" id="navPane"></div>
   <div class="config hidden" id="configPane"></div>
 </main>
 
@@ -172,6 +174,7 @@
 
 <script src="/vendor/prism.min.js"></script>
 <script src="/vendor/prism-autoloader.min.js"></script>
+<script src="/nav-panel.js"></script>
 <script src="/config-panel.js"></script>
 <script src="/vendor/toastui-editor-all.min.js"></script>
 <script src="/vendor/toastui-plugin-code-syntax-highlight.min.js"></script>
@@ -357,8 +360,10 @@ function switchView(v){
   const isEditor = v === 'editor';
   $('sidebar').classList.toggle('hidden', !isEditor);
   $('editorPane').classList.toggle('hidden', !isEditor);
-  $('configPane').classList.toggle('hidden', isEditor);
-  if(!isEditor) loadConfig();
+  $('navPane').classList.toggle('hidden', v !== 'nav');
+  $('configPane').classList.toggle('hidden', v !== 'config');
+  if(v === 'config') loadConfig();
+  if(v === 'nav') loadNav();
   else if(editor) setTimeout(()=>editor.focus(), 60);
 }
 

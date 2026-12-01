@@ -1,0 +1,64 @@
+# 导航站数据
+# 结构：流程（stage）→ 项目（items）
+# 每个项目写明：在流程里解决哪一步、什么时候用、什么时候别用
+
+stages:
+  - id: prepare
+    name: 准备素材
+    desc: 手上有东西，但还不是能直接用的格式
+    icon: "inventory_2"
+    items:
+      - name: PowerToys
+        url: https://github.com/microsoft/PowerToys
+        tags: [Windows, 效率]
+        role: 批量重命名截图、窗口分区、快速启动
+        when: 截了一批图要整理、要同时看多个窗口
+        skip: 只是偶尔用电脑，装它没必要
+        weight: 1
+
+  - id: process
+    name: 处理素材
+    desc: 格式不对、体积太大、编码不兼容
+    icon: "transform"
+    items:
+      - name: Filee
+        url: https://filee.sh
+        tags: [格式转换, 离线]
+        role: 255 种格式互转，本地不上传
+        when: 截图转 WebP、PDF 转 Markdown、音频转 MP3
+        skip: 加密文件、CAD 图纸它处理不了
+        weight: 1
+
+  - id: build
+    name: 做东西
+    desc: 要写代码、搭页面、生成可运行的产物
+    icon: "build"
+    items:
+      - name: DSH
+        url: https://github.com/deepseek-ai
+        tags: [Agent, 工作区]
+        role: 给 AI 搭可插拔工作台，任务分区间隔离
+        when: 多个任务并行、被「AI 记不住规则」折磨
+        skip: 只偶尔问几句，网页版更快
+        weight: 1
+
+      - name: dsh-craft-anything
+        url: https://github.com/Fanqi89/dsh-craft-anything
+        tags: [MCP, 前端复刻]
+        role: 参考页面 → 生成可运行的静态页面代码
+        when: 看到好布局想快速验证
+        skip: 有后端逻辑的页面必出 bug；Deep 模式严禁上线
+        weight: 2
+
+  - id: maintain
+    name: 沉淀维护
+    desc: 让下次更快，不用重复交代
+    icon: "archive"
+    items:
+      - name: Gitee AI 档案
+        url: https://gitee.com
+        tags: [知识管理, 私有仓库]
+        role: 写作规范、技术栈、偏好集中一份文件
+        when: 经常换 AI 工具、要求输出统一
+        skip: 绝对不能放密钥——私有仓库不等于安全仓库
+        weight: 1

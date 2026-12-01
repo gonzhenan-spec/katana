@@ -16,8 +16,12 @@ var friendsConfig = theme.friends || theme.links || {};
   <main id="main-content" class="page-container full-width">
     <%- partial('_partials/post/content-nav') %>
     <article class="page-content">
+      <!-- ===== Nav / 导航站 ===== -->
+      <% if (pageType === 'nav') { %>
+        <%- partial('nav') %>
+
       <!-- ===== About Page ===== -->
-      <% if (pageType === 'about') { %>
+      <% } else if (pageType === 'about') { %>
         <!-- Profile widget -->
         <% if (theme.widgets && theme.widgets.profile && theme.widgets.profile.enable !== false) { %>
         <div class="page-profile-widget">

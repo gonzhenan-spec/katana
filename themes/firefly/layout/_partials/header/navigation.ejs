@@ -53,6 +53,17 @@ var logoIcon = theme.logo ? theme.logo.icon : null;
           </a>
         </li>
 
+        <!-- 导航站 -->
+        <li class="navbar-link-item" role="none">
+          <a href="<%= url_for('/nav/') %>" class="navbar-link<%= page.path && page.path.indexOf('nav') !== -1 ? ' active' : '' %>" role="menuitem">
+            <span class="navbar-link-content">
+              <span class="material-symbols-outlined">explore</span>
+              <span>导航</span>
+            </span>
+            <span class="material-symbols-outlined dropdown-arrow mobile-arrow">chevron_right</span>
+          </a>
+        </li>
+
         <!-- Categories -->
         <li class="navbar-link-item" role="none">
           <a href="<%= url_for('/categories') %>" class="navbar-link<%= page.layout === 'categories' || page.layout === 'category' ? ' active' : '' %>" role="menuitem">

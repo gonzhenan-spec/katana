@@ -17,6 +17,7 @@ const { exec } = require('child_process');
 const url = require('url');
 const cfgLib = require('./lib/config');
 const arrLib = require('./lib/arrays');
+const navLib = require('./lib/nav');
 
 const ROOT = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'source', '_posts');
@@ -340,6 +341,18 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/array' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}');
       const r = await saveArray(body.name, body.items || []);
+      const out = { ...r };
+      if (body.publish) out.build = await buildAndPush();
+      return json(res, 200, out);
+    }
+
+    if (p === '/api/nav' && req.method === 'GET') {
+      return json(res, 200, { stages: navLib.load() });
+    }
+
+    if (p === '/api/nav' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}');
+      const r = navLib.save(body.stages || []);
       const out = { ...r };
       if (body.publish) out.build = await buildAndPush();
       return json(res, 200, out);
