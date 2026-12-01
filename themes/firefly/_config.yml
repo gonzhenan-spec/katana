@@ -385,23 +385,23 @@ profile:
 # ============================================================
 wallpaper:
   # 壁纸模式，可选：banner（横幅）, fullscreen（全屏）, overlay（叠加层）, none（无）
-  mode: fullscreen
+  mode: "fullscreen"
   # 是否允许用户切换壁纸
   switchable: true
   # 壁纸图片来源 (模板以数组形式访问，每项含 desktop/mobile 两个尺寸)
   src:
     - desktop: "/img/DesktopWallpaper/d1.avif"
       mobile: "/img/MobileWallpaper/m1.avif"
-    - desktop: "/img/DesktopWallpaper/d2.avif"
-      mobile: "/img/MobileWallpaper/m2.avif"
-    - desktop: "/img/DesktopWallpaper/d3.avif"
-      mobile: "/img/MobileWallpaper/m3.avif"
-    - desktop: "/img/DesktopWallpaper/d4.avif"
-      mobile: "/img/MobileWallpaper/m4.avif"
-    - desktop: "/img/DesktopWallpaper/d5.avif"
-      mobile: "/img/MobileWallpaper/m5.avif"
-    - desktop: "/img/DesktopWallpaper/d6.avif"
-      mobile: "/img/MobileWallpaper/m6.avif"
+    - desktop: "/img/DesktopWallpaper/d1.avif"
+      mobile: "/img/MobileWallpaper/m1.avif"
+    - desktop: "/img/DesktopWallpaper/d1.avif"
+      mobile: "/img/MobileWallpaper/m1.avif"
+    - desktop: "/img/DesktopWallpaper/d1.avif"
+      mobile: "/img/MobileWallpaper/m1.avif"
+    - desktop: "/img/DesktopWallpaper/d1.avif"
+      mobile: "/img/MobileWallpaper/m1.avif"
+    - desktop: "/img/DesktopWallpaper/d1.avif"
+      mobile: "/img/MobileWallpaper/m1.avif"
   # 全局暗色叠加层透明度 (banner.ejs 从 theme.wallpaper.dim_opacity 读取)
   dim_opacity: 0.28
   # Banner 轮播间隔 (banner.ejs 从 theme.wallpaper.banner_switch_interval 读取)
@@ -415,7 +415,7 @@ wallpaper:
   # 通用壁纸设置（所有模式共享）
   common:
     # 全局暗色叠加层透明度 (0.0 - 1.0)
-    dim_opacity: 0.18
+    dim_opacity: 0.15
     # 首页自定义文字
     home_text:
       # 是否启用首页文字

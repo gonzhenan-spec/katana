@@ -143,3 +143,52 @@ nav.navbar,
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ============================================================
+   壁纸铺满：消除首页横幅下方的空白
+   Firefly 默认 --banner-height-home: 73vh，全屏模式下留白过多
+   ============================================================ */
+
+html, body {
+  --banner-height-home: 100vh;
+}
+
+/* 首屏横幅撑满视口 */
+#banner,
+.banner,
+header.banner {
+  min-height: 100vh;
+  border-radius: 0;
+}
+
+#banner .banner-inner,
+header.banner .banner-inner {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 横幅下方的内容区不要留大段空白 */
+#content-inner,
+.main-inner {
+  min-height: auto;
+}
+
+/* 内容区首块与横幅之间去掉多余间隔（mobile 更明显） */
+#banner + #content-inner,
+#banner + .main-inner,
+#content-inner > .container {
+  margin-top: 0;
+}
+
+/* 移动端：全屏壁纸时内容紧贴，不要出现大片底色 */
+@media (max-width: 768px) {
+  #banner,
+  .banner,
+  header.banner,
+  #banner .banner-inner,
+  header.banner .banner-inner {
+    min-height: 100svh;
+  }
+}
