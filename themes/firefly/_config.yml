@@ -219,7 +219,6 @@ social:
   - name: "RSS"
     icon: "rss_feed"
     url: "/rss/"
-
 # ============================================================
 #  导航栏 Logo (对应模板中 theme.logo.*)
 # ============================================================
@@ -252,33 +251,32 @@ license:
 # ============================================================
 widgets:
   - type: "profile"
-    enable: true
+    enable: "true"
     position: "left"
   - type: "announcement"
-    enable: true
+    enable: "true"
     position: "left"
   - type: "music"
-    enable: true
+    enable: "true"
     position: "left"
   - type: "categories"
-    enable: true
+    enable: "true"
     position: "left"
   - type: "tags"
-    enable: true
+    enable: "true"
     position: "left"
   - type: "dynamic"
-    enable: true
+    enable: "true"
     position: "right"
   - type: "stats"
-    enable: true
+    enable: "true"
     position: "right"
   - type: "calendar"
-    enable: true
+    enable: "true"
     position: "right"
   - type: "site-info"
-    enable: true
+    enable: "true"
     position: "right"
-
 # ============================================================
 #  广告 (对应模板中 theme.advertisement.*)
 # ============================================================
@@ -312,11 +310,11 @@ site:
   description: "LKDenchin 的 Firefly 主题演示站 | 千早爱音主题定制 | Hexo 博客"
   # 站点关键词
   keywords:
-    - Firefly
-    - Hexo
-    - 博客
-    - 技术博客
-    - 静态博客
+    - "Firefly"
+    - "Hexo"
+    - "博客"
+    - "技术博客"
+    - "静态博客"
   # 站点语言，可选：zh-CN, zh-TW, en, ja, ru
   lang: zh-CN
   # 站点成立日期，格式：YYYY-MM-DD
@@ -381,7 +379,6 @@ profile:
     - name: "RSS"
       icon: "rss_feed"
       url: "/rss/"
-
 # ============================================================
 #  壁纸/背景设置 (backgroundWallpaper.ts)
 #  这是原 Astro 配置中最复杂的部分，包含约 80 个字段
@@ -390,7 +387,7 @@ wallpaper:
   # 壁纸模式，可选：banner（横幅）, fullscreen（全屏）, overlay（叠加层）, none（无）
   mode: fullscreen
   # 是否允许用户切换壁纸
-  switchable: false
+  switchable: true
   # 壁纸图片来源 (模板以数组形式访问，每项含 desktop/mobile 两个尺寸)
   src:
     - desktop: "/img/DesktopWallpaper/d1.avif"
@@ -410,7 +407,7 @@ wallpaper:
   # Banner 轮播间隔 (banner.ejs 从 theme.wallpaper.banner_switch_interval 读取)
   banner_switch_interval: 5000
   # 是否启用轮播 (banner.ejs 从 theme.wallpaper.enable_carousel 读取)
-  enable_carousel: false
+  enable_carousel: true
   # 是否显示向下滚动指示器 (banner.ejs 从 theme.wallpaper.show_scroll_down 读取)
   show_scroll_down: true
   # 向下滚动指示器文本 (banner.ejs 从 theme.wallpaper.scroll_down_text 读取)
@@ -606,84 +603,53 @@ sidebar:
   # ---- 左侧边栏组件 ----
   left_components:
     # 个人资料卡片
-    - type: profile
-      enable: true
-      # 固定位置：top（顶部固定）, sticky（粘性定位）, bottom（底部固定）
-      position: top
-      # 是否在文章页面显示
-      show_on_post: true
-    # 公告组件
-    - type: announcement
-      enable: true
-      position: top
-      show_on_post: true
-    # 音乐播放器组件
-    - type: music
-      enable: true
-      position: sticky
-      show_on_post: true
-    # 分类组件
-    - type: categories
-      enable: true
-      position: sticky
-      show_on_post: true
-      # 分类超过此数量后折叠显示
-      collapse_threshold: 5
-    # 标签云组件
-    - type: tags
-      enable: true
-      position: sticky
-      show_on_post: true
-      # 标签超过此数量后折叠显示
-      collapse_threshold: 10
+    - type: "profile"
+      enable: "true"
+      position: "top"
+    - type: "announcement"
+      enable: "true"
+      position: "top"
+    - type: "music"
+      enable: "true"
+      position: "sticky"
+    - type: "categories"
+      enable: "true"
+      position: "sticky"
+    - type: "tags"
+      enable: "true"
+      position: "sticky"
   # ---- 右侧边栏组件 ----
   right_components:
     # 站点统计组件
-    - type: stats
-      enable: true
-      position: top
-      show_on_post: true
-    # 日历组件
-    - type: calendar
-      enable: true
-      position: sticky
-      # 在文章页面不显示
-      show_on_post: false
-    # 文章目录组件
-    - type: sidebar_toc
-      enable: true
-      position: sticky
-      show_on_post: true
-      # 在非文章页面不显示
-      show_on_non_post: false
+    - type: "stats"
+      enable: "true"
+      position: "top"
+    - type: "calendar"
+      enable: "true"
+      position: "sticky"
+    - type: "sidebar_toc"
+      enable: "true"
+      position: "sticky"
   # ---- 移动端底部组件（仅在移动设备显示） ----
   mobile_bottom_components:
-    - type: profile
-      enable: true
-      position: top
-      show_on_post: true
-    - type: music
-      enable: true
-      position: top
-      show_on_post: true
-    - type: dynamic
-      enable: true
-      position: top
-      show_on_post: true
-    - type: stats
-      enable: true
-      position: top
-      show_on_post: true
-    - type: tags
-      enable: true
-      position: top
-      show_on_post: true
-      collapse_threshold: 10
-    - type: site-info
-      enable: true
-      position: top
-      show_on_post: true
-
+    - type: "profile"
+      enable: "true"
+      position: "top"
+    - type: "music"
+      enable: "true"
+      position: "top"
+    - type: "dynamic"
+      enable: "true"
+      position: "top"
+    - type: "stats"
+      enable: "true"
+      position: "top"
+    - type: "tags"
+      enable: "true"
+      position: "top"
+    - type: "site-info"
+      enable: "true"
+      position: "top"
 # ============================================================
 #  特效设置
 # ============================================================
@@ -691,7 +657,7 @@ effects:
   # 樱花飘落特效
   sakura:
     # 是否启用樱花特效
-    enable: false
+    enable: true
     # 是否允许用户开关特效
     switchable: true
     # 同时显示的樱花数量
