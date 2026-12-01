@@ -15,6 +15,8 @@ const fsp = fs.promises;
 const path = require('path');
 const { exec } = require('child_process');
 const url = require('url');
+const cfgLib = require('./lib/config');
+const arrLib = require('./lib/arrays');
 
 const ROOT = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'source', '_posts');
@@ -159,75 +161,26 @@ async function createPost({ title }) {
 
 /* ---------------------------------------------------------------- 配置 */
 
-const CFG_KEYS = [
-  { key: 'theme_color.hue', label: '主题色相（340 = 爱音粉）', type: 'number', group: '外观' },
-  { key: 'wallpaper.mode', label: '壁纸模式', type: 'select', options: ['fullscreen', 'banner', 'overlay', 'none'], group: '外观' },
-  { key: 'wallpaper.common.dim_opacity', label: '壁纸遮罩透明度', type: 'number', step: 0.01, group: '外观' },
-  { key: 'home_text.title', label: '首页大标题', type: 'text', group: '首页' },
-  { key: 'profile.name', label: '个人卡名字', type: 'text', group: '首页' },
-  { key: 'profile.bio', label: '个人卡简介', type: 'text', group: '首页' },
-  { key: 'nav.sticky', label: '导航栏固定顶部', type: 'bool', group: '交互' },
-  { key: 'cards.border', label: '卡片边框', type: 'bool', group: '交互' },
-  { key: 'effects.sakura.enable', label: '樱花特效', type: 'bool', group: '交互' },
-];
-
-function readScalar(text, dottedKey) {
-  const parts = dottedKey.split('.');
-  const leaf = parts[parts.length - 1];
-  // 简易做法：找 "  leaf: value"，配合父级上下文缩进判断
-  const lines = text.split(/\r?\n/);
-  let stack = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line.trim() || line.trim().startsWith('#')) continue;
-    const m = line.match(/^(\s*)([A-Za-z_][\w-]*)\s*:\s*(.*)$/);
-    if (!m) continue;
-    const indent = m[1].length;
-    const key = m[2];
-    const val = m[3];
-    stack = stack.filter((s) => s.indent < indent);
-    stack.push({ indent, key });
-    const chain = stack.map((s) => s.key);
-    if (chain.length === parts.length && chain.every((k, idx) => k === parts[idx])) {
-      return { line: i, indent, value: val.replace(/\s+#.*$/, '').trim(), raw: val };
-    }
-  }
-  return null;
-}
-
-function writeScalar(text, dottedKey, value) {
-  const found = readScalar(text, dottedKey);
-  if (!found) return null;
-  const lines = text.split(/\r?\n/);
-  let v = value;
-  if (typeof v === 'string' && !/^["'].*["']$/.test(v)) v = `"${v}"`;
-  lines[found.line] = `${' '.repeat(found.indent)}${dottedKey.split('.').pop()}: ${v}`;
-  return lines.join('\n');
-}
-
 async function getConfig() {
-  const text = await fsp.readFile(THEME_CFG, 'utf8');
-  const items = CFG_KEYS.map((k) => {
-    const f = readScalar(text, k.key);
-    let val = f ? f.value : '';
-    if (val === 'true' || val === 'false') val = val === 'true';
-    else if (k.type === 'number') val = Number(val.replace(/"/g, ''));
-    else val = val.replace(/^["']|["']$/g, '');
-    return { ...k, value: val };
-  });
-  return { items };
+  const { groups } = cfgLib.load();
+  return { groups };
 }
 
 async function saveConfig(patch) {
-  let text = await fsp.readFile(THEME_CFG, 'utf8');
-  const failed = [];
-  for (const [k, v] of Object.entries(patch)) {
-    const next = writeScalar(text, k, v);
-    if (next === null) failed.push(k);
-    else text = next;
-  }
-  await fsp.writeFile(THEME_CFG, text, 'utf8');
-  return failed;
+  return cfgLib.setMany(patch);
+}
+
+async function getArrays() {
+  return arrLib.listArrays();
+}
+
+async function saveArray(name, items) {
+  if (!arrLib.ARRAYS[name]) return { ok: false, reason: '未知数组 ' + name };
+  return arrLib.writeArray(name, items);
+}
+
+async function listImages() {
+  return cfgLib.listImages();
 }
 
 /* ---------------------------------------------------------------- 构建 */
@@ -284,6 +237,19 @@ const server = http.createServer(async (req, res) => {
       const html = await fsp.readFile(path.join(__dirname, 'ui.html'));
       res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' });
       return res.end(html);
+    }
+
+    /* 前端自有静态文件：config-panel.js/.css 等 */
+    if (req.method === 'GET' && /^\/[\w-]+\.(js|css)$/.test(p)) {
+      const file = path.join(__dirname, path.basename(p));
+      if (fs.existsSync(file)) {
+        const buf = await fsp.readFile(file);
+        res.writeHead(200, {
+          'Content-Type': MIME[path.extname(file)] || 'text/plain',
+          'Cache-Control': 'no-store',
+        });
+        return res.end(buf);
+      }
     }
 
     /* 前端依赖：vendor 目录（Toast UI / Prism） */
@@ -365,6 +331,22 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/config' && req.method === 'GET') {
       return json(res, 200, await getConfig());
+    }
+
+    if (p === '/api/arrays' && req.method === 'GET') {
+      return json(res, 200, { arrays: await getArrays() });
+    }
+
+    if (p === '/api/array' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}');
+      const r = await saveArray(body.name, body.items || []);
+      const out = { ...r };
+      if (body.publish) out.build = await buildAndPush();
+      return json(res, 200, out);
+    }
+
+    if (p === '/api/images' && req.method === 'GET') {
+      return json(res, 200, { images: await listImages() });
     }
 
     if (p === '/api/config' && req.method === 'POST') {

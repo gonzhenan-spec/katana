@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>博客编辑器</title>
 
+<link rel="stylesheet" href="/config-panel.css" />
 <link rel="stylesheet" href="/vendor/toastui-editor.min.css" />
 <link rel="stylesheet" href="/vendor/toastui-plugin-code-syntax-highlight.min.css" />
 
@@ -171,6 +172,7 @@
 
 <script src="/vendor/prism.min.js"></script>
 <script src="/vendor/prism-autoloader.min.js"></script>
+<script src="/config-panel.js"></script>
 <script src="/vendor/toastui-editor-all.min.js"></script>
 <script src="/vendor/toastui-plugin-code-syntax-highlight.min.js"></script>
 
@@ -346,63 +348,6 @@ async function deletePost(){
     toast('已删除', 'ok');
   }catch(e){
     toast('删除失败：' + e.message, 'err');
-  }finally{ setBusy(false); }
-}
-
-/* ============================================================ 配置 */
-async function loadConfig(){
-  const { items } = await api('/api/config');
-  const groups = {};
-  items.forEach(it => (groups[it.group] ||= []).push(it));
-  let html = '';
-  for(const [g, arr] of Object.entries(groups)){
-    html += `<div class="cfg-group"><h3>${escapeHtml(g)}</h3>`;
-    for(const it of arr){
-      const id = 'cfg-' + it.key.replace(/\W/g,'_');
-      if(it.type === 'bool'){
-        html += `<div class="cfg-item"><label for="${id}">${escapeHtml(it.label)}</label>
-          <label class="switch"><input type="checkbox" id="${id}" data-key="${it.key}" ${it.value?'checked':''}>
-          <span class="slider"></span></label></div>`;
-      }else if(it.type === 'select'){
-        html += `<div class="cfg-item"><label for="${id}">${escapeHtml(it.label)}</label>
-          <select id="${id}" data-key="${it.key}">${it.options.map(o=>`<option ${o===it.value?'selected':''}>${o}</option>`).join('')}</select></div>`;
-      }else{
-        const step = it.step ? `step="${it.step}"` : '';
-        const type = it.type === 'number' ? 'number' : 'text';
-        html += `<div class="cfg-item"><label for="${id}">${escapeHtml(it.label)}</label>
-          <input type="${type}" ${step} id="${id}" data-key="${it.key}" value="${escapeHtml(String(it.value))}"></div>`;
-      }
-    }
-    html += '</div>';
-  }
-  html += `<div style="display:flex;gap:10px;margin-top:8px">
-    <button class="btn primary" id="btnCfgSave">保存配置</button>
-    <button class="btn ghost" id="btnCfgPublish">保存并上线</button></div>`;
-  $('configPane').innerHTML = html;
-  $('btnCfgSave').onclick = () => saveConfig(false);
-  $('btnCfgPublish').onclick = () => saveConfig(true);
-}
-
-async function saveConfig(publish){
-  const patch = {};
-  document.querySelectorAll('#configPane [data-key]').forEach(el=>{
-    const k = el.dataset.key;
-    if(el.type === 'checkbox') patch[k] = el.checked;
-    else if(el.type === 'number') patch[k] = Number(el.value);
-    else patch[k] = el.value;
-  });
-  setBusy(true, publish ? '保存并上线…' : '保存配置…');
-  try{
-    const res = await api('/api/config', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ patch, publish: !!publish })
-    });
-    if(res.failed && res.failed.length) toast('部分项未找到：' + res.failed.join(', '), 'err');
-    if(res.build) toast(res.build.ok?res.build.message:('构建失败：'+res.build.message), res.build.ok?'ok':'err');
-    else toast('配置已保存', 'ok');
-  }catch(e){
-    toast('保存失败：'+e.message, 'err');
   }finally{ setBusy(false); }
 }
 
