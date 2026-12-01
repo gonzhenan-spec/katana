@@ -19,3 +19,7 @@ gouwu.json
 components/
 services/
 .购物
+
+# Rhine 终端产物（由构建脚本从源码生成，不入库）
+source/rhine/
+.rhine-src/

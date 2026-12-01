@@ -1,19 +1,21 @@
 [build]
-  command = "hexo generate"
+  command = "bash scripts-build-rhine.sh && hexo generate"
   publish = "public"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   NPM_FLAGS = "--legacy-peer-deps"
 
-# 主题目录以 git 子模块/普通目录形式存在时，确保不被忽略
 [[headers]]
-  for = "/*"
+  for = "/rhine/*"
   [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
-    X-Content-Type-Options = "nosniff"
+    Cache-Control = "public, max-age=3600"
 
-# 静态资源长缓存
+[[headers]]
+  for = "/rhine/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/css/*"
   [headers.values]
@@ -23,14 +25,3 @@
   for = "/js/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
-
-[[headers]]
-  for = "/img/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
-# SPA 之外的 404
-[[redirects]]
-  from = "/*"
-  to = "/404.html"
-  status = 404
