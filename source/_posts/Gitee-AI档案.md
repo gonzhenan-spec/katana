@@ -1,16 +1,7 @@
 ---
 title: Gitee 私有仓库放 AI 档案：让每个 AI 都认识你
 date: 2026-12-01 22:00:00
-categories:
-  - 知识资产
 tags:
-  - Gitee
-  - 第二大脑
-  - AI 档案
-  - 知识管理
-  - 写作规范
-cover: /img/DesktopWallpaper/d1.avif
-description: 把写作风格、博客规范、做事偏好集中成一份文件，换任何 AI 都能直接读。讲清怎么组织、怎么维护，以及那条不能碰的红线：绝不放密钥。
 ---
 
 ## 先说结论
