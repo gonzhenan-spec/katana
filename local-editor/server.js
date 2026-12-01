@@ -286,6 +286,21 @@ const server = http.createServer(async (req, res) => {
       return res.end(html);
     }
 
+    /* 前端依赖：vendor 目录（Toast UI / Prism） */
+    if (req.method === 'GET' && p.startsWith('/vendor/')) {
+      const rel = decodeURIComponent(p.slice('/vendor/'.length));
+      const file = path.join(__dirname, 'vendor', path.basename(rel));
+      if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+        const buf = await fsp.readFile(file);
+        res.writeHead(200, {
+          'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
+          'Cache-Control': 'public, max-age=86400',
+        });
+        return res.end(buf);
+      }
+      return json(res, 404, { error: 'vendor not found' });
+    }
+
     /* 图片预览：允许读 source/img 与主题 img */
     if (req.method === 'GET' && p.startsWith('/asset/')) {
       const rel = decodeURIComponent(p.slice('/asset/'.length));
