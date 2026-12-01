@@ -337,7 +337,7 @@ site:
 # ============================================================
 analytics:
   # 不蒜子访客计数
-  busuanzi: true
+  busuanzi: false
   # Google Analytics 测量 ID（留空则禁用）
   google_analytics_id: ""
   # Microsoft Clarity 项目 ID（留空则禁用）
@@ -826,7 +826,7 @@ announcement:
 # ============================================================
 font:
   # 是否启用自定义字体
-  enable: false
+  enable: true
   # 字体 CSS 链接列表 (head.ejs 遍历 theme.font.urls)
   urls: []
   # 已选字体列表
