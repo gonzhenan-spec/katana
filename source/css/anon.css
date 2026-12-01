@@ -1,0 +1,236 @@
+/* ============================================================
+   Anon (千早爱音) 主题 — Butterfly 定制层
+   粉色 + 苹果风毛玻璃 + 页面翻页过渡
+   ============================================================ */
+
+:root {
+  /* 爱音粉 */
+  --anon-pink: #FF9EC4;
+  --anon-pink-deep: #FF6FA5;
+  --anon-pink-soft: #FFD6E6;
+  --anon-pink-mist: #FFF5F9;
+
+  /* Butterfly 变量覆盖 */
+  --global-bg: linear-gradient(180deg, #FFF7FB 0%, #FFEFF6 45%, #FDEBF3 100%);
+  --card-bg: rgba(255, 255, 255, 0.62);
+  --font-color: #4A3B42;
+  --btn-bg: #FF9EC4;
+  --btn-color: #fff;
+  --btn-hover-color: #FF6FA5;
+  --card-box-shadow: 0 6px 22px rgba(255, 158, 196, 0.18);
+  --card-hover-box-shadow: 0 12px 32px rgba(255, 111, 165, 0.26);
+  --blockquote-bg: rgba(255, 214, 230, 0.55);
+  --hr-border: #FFDCE9;
+  --scrollbar-color: #FFB6D5;
+  --light-grey: #a89aa1;
+  --grey: #9C8A92;
+  --dark-grey: #6d5b63;
+  --default-bg-color: #FFF5F9;
+}
+
+/* ---------- Apple 风字体与全局 ---------- */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro SC",
+    "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--anon-pink-soft);
+  color: #3a2b32;
+}
+
+/* ---------- 毛玻璃：导航栏 ---------- */
+#page-header #nav,
+#page-header.nav-fixed #nav,
+#nav {
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-bottom: 1px solid rgba(255, 158, 196, 0.18);
+  box-shadow: 0 4px 20px rgba(255, 158, 196, 0.12);
+}
+
+#nav .site-name,
+#nav a,
+#menus .site-page {
+  color: #5d4750 !important;
+  font-weight: 600;
+}
+
+#nav a:hover,
+#menus .site-page:hover {
+  color: var(--anon-pink-deep) !important;
+}
+
+/* ---------- 毛玻璃：卡片 / 侧栏 ---------- */
+.card-widget,
+.recent-post-item,
+#post,
+#page,
+.post-cards .card,
+#archive,
+#page .category-lists .category-list a {
+  backdrop-filter: saturate(170%) blur(16px);
+  -webkit-backdrop-filter: saturate(170%) blur(16px);
+  background: var(--card-bg) !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1),
+              box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.card-widget:hover,
+.recent-post-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-hover-box-shadow);
+}
+
+/* ---------- 毛玻璃：搜索框 ---------- */
+#search-dialog .search-dialog,
+.search-dialog,
+.local-search-box,
+#algolia-search .search-dialog {
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- 右侧悬浮按钮 ---------- */
+#rightside > div > button,
+#rightside > div > a {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.66) !important;
+  border: 1px solid rgba(255, 158, 196, 0.25);
+  border-radius: 14px;
+  color: var(--anon-pink-deep);
+  transition: all 0.24s ease;
+}
+
+#rightside > div > button:hover,
+#rightside > div > a:hover {
+  background: var(--anon-pink) !important;
+  color: #fff;
+  transform: scale(1.06);
+}
+
+/* ---------- 按钮 / 标签 ---------- */
+#pagination .page-number.current,
+#pagination .page-number:hover,
+button,
+.button,
+.tag-cloud a:hover,
+.article-category a {
+  border-radius: 12px !important;
+}
+
+.tag-cloud a,
+.article-category a,
+.article-tag a {
+  background: rgba(255, 214, 230, 0.5);
+  color: #b04f78;
+  border-radius: 999px;
+  padding: 2px 12px;
+  transition: all 0.22s ease;
+}
+
+.tag-cloud a:hover,
+.article-tag a:hover {
+  background: var(--anon-pink);
+  color: #fff;
+}
+
+/* ---------- 标题装饰 ---------- */
+#site-title,
+#site-subtitle {
+  text-shadow: 0 2px 18px rgba(255, 111, 165, 0.35);
+}
+
+h1.post-title::after,
+h2::after {
+  background: linear-gradient(90deg, var(--anon-pink), transparent) !important;
+}
+
+/* ---------- 代码块 ---------- */
+figure.highlight,
+.highlight,
+pre {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 158, 196, 0.22);
+  box-shadow: 0 4px 16px rgba(255, 158, 196, 0.12);
+}
+
+/* ============================================================
+   苹果式翻页动画（View Transitions，Chrome 126+）
+   ============================================================ */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: anon-slide-out 0.30s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: anon-slide-in 0.38s cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+@keyframes anon-slide-out {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(-5%); }
+}
+
+@keyframes anon-slide-in {
+  from { opacity: 0; transform: translateX(5%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* 不支持 View Transitions 时的降级：淡入 */
+@supports not (view-transition-name: none) {
+  #page,
+  #post,
+  #archive {
+    animation: anon-fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+}
+
+@keyframes anon-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 离场（JS 触发） */
+body.anon-leaving {
+  animation: anon-page-leave 0.26s ease forwards;
+}
+
+@keyframes anon-page-leave {
+  to { opacity: 0; transform: translateX(-3%) scale(0.99); }
+}
+
+/* ---------- 尊重系统减少动效设置 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  #page, #post, #archive,
+  body.anon-leaving {
+    animation: none !important;
+  }
+}
+
+/* ---------- 移动端毛玻璃降级（性能考虑） ---------- */
+@media (max-width: 768px) {
+  .card-widget,
+  .recent-post-item,
+  #post,
+  #page {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.9) !important;
+  }
+}

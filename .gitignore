@@ -1,0 +1,21 @@
+node_modules/
+public/
+.deploy*/
+backups/
+.env.local
+*.log
+.DS_Store
+
+# 非博客内容（购物小工具残留，保留在本地但不进仓库）
+App.tsx
+index.tsx
+index.html
+vite.config.ts
+tsconfig.json
+types.ts
+metadata.json
+db.json
+gouwu.json
+components/
+services/
+.购物
