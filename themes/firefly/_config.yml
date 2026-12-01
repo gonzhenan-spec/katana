@@ -230,8 +230,8 @@ logo:
 #  首页文字 (对应模板中 theme.home_text.*，banner.ejs 读取)
 # ============================================================
 home_text:
-  title: "Lovely firefly!"
-  subtitle: "In Reddened Chrysalis, I Once Rest"
+  title: "NGZのblog"
+  subtitle: "You are now less valuable than data you produce."
   typewriter:
     enable: true
     speed: 100
@@ -367,7 +367,7 @@ profile:
   # 显示名称
   name: "NankyuuTetsu"
   # 个人简介
-  bio: "记录技术，分享生活。爱音推 —— Anon Chihaya 🎸"
+  bio: "记录技术，分享生活。 —— Anon Chihaya 🎸"
   # 社交链接
   links:
     - name: "GitHub"
