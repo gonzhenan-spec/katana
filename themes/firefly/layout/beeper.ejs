@@ -40,7 +40,7 @@
 
   <div class="bp-hero">
     <h1>哔哔语音合成器</h1>
-    <p>复古芯片说话音效 · 按汉字四声逐字生成 · 全部处理在浏览器本地完成，不上传、不调用任何 AI。</p>
+    <p>复古芯片说话音效 · 逐字按四声 + 韵母共振峰上色 · 全部在浏览器本地完成。</p>
   </div>
 
   <div class="bp-panel">
@@ -54,7 +54,7 @@
         <input type="file" id="bpFile" accept="audio/*" />
         <button class="bp-btn bp-stop" id="bpClear" style="padding:6px 14px">清除样本</button>
       </div>
-      <div class="bp-info" id="bpSampleInfo">上传一段 2–5 秒人声（wav/mp3 均可）。只会提取说话的调子，不提取音色、不做人声克隆。</div>
+      <div class="bp-info" id="bpSampleInfo">上传一段人声（2–5 秒最佳，超长会自动截取前 5 秒）。提取说话的调子和声腔共振峰，不做人声克隆。</div>
       <div class="bp-ctl" style="margin-top:10px">
         <label>样本跟随度</label>
         <input type="range" id="bpBlend" min="0" max="1" step="0.05" value="0.7">
@@ -79,9 +79,10 @@
     <h2>2 · 声音参数（实时生效）</h2>
     <div class="bp-grid">
       <div class="bp-ctl"><label>基础音高</label><input type="range" id="bpBase" min="90" max="500" step="1" value="220"><span class="val" id="bpBaseV">220 Hz</span></div>
-      <div class="bp-ctl"><label>语速</label><input type="range" id="bpSpeed" min="0.5" max="2" step="0.05" value="1"><span class="val" id="bpSpeedV">1.0×</span></div>
+      <div class="bp-ctl"><label>语速</label><input type="range" id="bpSpeed" min="0.5" max="2" step="0.05" value="1"><span class="val" id="bpSpeedV">1.0x</span></div>
       <div class="bp-ctl"><label>语调起伏</label><input type="range" id="bpRange" min="1" max="12" step="0.5" value="7"><span class="val" id="bpRangeV">7</span></div>
       <div class="bp-ctl"><label>波形</label><select id="bpWave"><option value="square" selected>方波</option><option value="triangle">三角波</option><option value="sawtooth">锯齿波</option><option value="sine">正弦波</option></select></div>
+      <div class="bp-ctl"><label>音色强度</label><input type="range" id="bpForm" min="0" max="1" step="0.05" value="0.7"><span class="val" id="bpFormV">70%</span></div>
       <div class="bp-ctl"><label>颤音频率</label><input type="range" id="bpVibF" min="0" max="14" step="0.5" value="5"><span class="val" id="bpVibFV">5 Hz</span></div>
       <div class="bp-ctl"><label>颤音深度</label><input type="range" id="bpVibA" min="0" max="2" step="0.05" value="0.3"><span class="val" id="bpVibAV">0.3</span></div>
       <div class="bp-ctl"><label>量化比特</label><input type="range" id="bpBits" min="3" max="8" step="1" value="5"><span class="val" id="bpBitsV">5 bit</span></div>
@@ -96,7 +97,7 @@
     </div>
   </div>
 
-  <div class="bp-note">逐字生成：每个汉字按它的四声画出对应的哔声（一声平 / 二声升 / 三声折 / 四声降 / 轻声低短），叠加整句语调走向。<br>样本模式只匹配说话的音高调子，哔哔音色无法克隆成真人声音。所有处理均在本地浏览器完成。</div>
+  <div class="bp-note">音色来源：内置 34 个普通话韵母的共振峰参数（F1/F2/F3），每个字的哔声按它的韵母上色（a 亮、i 尖、u 闷、ao 圆…），老芯片语音同款做法。<br>样本模式再叠加提取到的声腔共振峰，让哔声「像从这个人的嗓子里发出来」。所有处理均在本地浏览器完成。</div>
 </div>
 
 <script src="/js/tone-map.js"></script>
@@ -111,9 +112,24 @@
   var sampleVer = 0;
   var sample = null;
   var TONES = null;
+  var FINAL_IDX = null;
+  var FINALS = window.__FINALS || [];
+
+  var FORM = {
+    a:[850,1220,2810], o:[470,800,2550], e:[540,1760,2760], i:[240,2400,3050],
+    u:[300,870,2250], v:[290,2160,2750], er:[500,1500,2500],
+    ai:[800,1700,2600], ei:[450,2000,2700], ui:[350,1600,2600], ao:[700,1000,2600],
+    ou:[450,900,2400], iu:[300,2100,2800], ie:[350,2100,2800], ue:[380,1900,2700],
+    an:[800,1300,2500], en:[500,1700,2500], in:[280,2300,2900], un:[350,1400,2500],
+    ang:[750,1200,2500], eng:[480,1500,2500], ing:[280,2300,2900], ong:[450,900,2400],
+    ia:[750,1300,2700], iao:[600,1400,2700], ian:[700,1700,2700], iang:[700,1300,2700],
+    iong:[400,1100,2500], ua:[800,1000,2600], uo:[450,900,2400], uai:[700,1400,2500],
+    uan:[650,1300,2500], uang:[650,1100,2500], m:[500,1500,2500], ng:[500,1200,2400]
+  };
+  var DEF_F = [500, 1500, 2500];
 
   var P = {
-    base: 220, speed: 1, range: 7, wave: "square",
+    base: 220, speed: 1, range: 7, wave: "square", form: 0.7,
     vibF: 5, vibA: 0.3, bits: 5, gap: 35, vol: 0.8, blend: 0.7
   };
 
@@ -122,18 +138,53 @@
     for (var k in saved) if (k in P) P[k] = saved[k];
   } catch (e) {}
 
-  /* ---------- 四声表 ---------- */
+  /* ---------- 四声 + 韵母表 ---------- */
   function parseTones(){
     var raw = window.__TONE_MAP || "";
     TONES = new Int8Array(0x9FA5 - 0x4E00 + 1);
-    for (var i = 0; i + 5 <= raw.length; i += 5){
-      TONES[parseInt(raw.slice(i, i + 4), 36) - 0x4E00] = +raw[i + 4];
+    FINAL_IDX = new Int8Array(0x9FA5 - 0x4E00 + 1);
+    for (var i = 0; i + 6 <= raw.length; i += 6){
+      var code = parseInt(raw.slice(i, i + 4), 36) - 0x4E00;
+      FINAL_IDX[code] = parseInt(raw[i + 4], 36);
+      TONES[code] = +raw[i + 5];
     }
   }
-  function toneOf(ch){
+  function infoOf(ch){
     var c = ch.charCodeAt(0);
-    if (TONES && c >= 0x4E00 && c <= 0x9FA5) return TONES[c - 0x4E00];
-    return -1;
+    if (TONES && c >= 0x4E00 && c <= 0x9FA5){
+      var fi = FINAL_IDX[c - 0x4E00];
+      var fin = fi > 0 && fi <= FINALS.length ? FINALS[fi - 1] : "";
+      return { tone: TONES[c - 0x4E00], form: FORM[fin] || DEF_F };
+    }
+    return { tone: -1, form: DEF_F };
+  }
+
+  /* ---------- FFT（radix-2 就地） ---------- */
+  function fftRadix2(re, im){
+    var n = re.length;
+    for (var i = 1, j = 0; i < n; i++){
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j){
+        var t = re[i]; re[i] = re[j]; re[j] = t;
+        var u = im[i]; im[i] = im[j]; im[j] = u;
+      }
+    }
+    for (var len = 2; len <= n; len <<= 1){
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (var m = 0; m < n; m += len){
+        var cr = 1, ci = 0;
+        for (var k = 0; k < len / 2; k++){
+          var ur = re[m + k], ui = im[m + k];
+          var vr = re[m + k + len / 2] * cr - im[m + k + len / 2] * ci;
+          var vi = re[m + k + len / 2] * ci + im[m + k + len / 2] * cr;
+          re[m + k] = ur + vr; im[m + k] = ui + vi;
+          re[m + k + len / 2] = ur - vr; im[m + k + len / 2] = ui - vi;
+          var nc = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nc;
+        }
+      }
+    }
   }
 
   /* ---------- 参数绑定 ---------- */
@@ -153,6 +204,7 @@
   bindSlider("bpBase","bpBaseV",function(v){return v+" Hz";},"base");
   bindSlider("bpSpeed","bpSpeedV",function(v){return v.toFixed(2)+"x";},"speed");
   bindSlider("bpRange","bpRangeV",function(v){return v;},"range");
+  bindSlider("bpForm","bpFormV",function(v){return Math.round(v*100)+"%";},"form");
   bindSlider("bpVibF","bpVibFV",function(v){return v+" Hz";},"vibF");
   bindSlider("bpVibA","bpVibAV",function(v){return v.toFixed(2);},"vibA");
   bindSlider("bpBits","bpBitsV",function(v){return v+" bit";},"bits");
@@ -168,9 +220,12 @@
     var sampleMode = mode === "sample";
     $("bpSampleBox").classList.toggle("hidden", !sampleMode);
     if (sampleMode && sample){
-      $("bpSampleInfo").textContent =
-        "样本已加载：平均音高 " + Math.round(sample.mean) + " Hz · 波动 " +
-        sample.range.toFixed(1) + " 半音 · 有效音高帧 " + sample.voiced + "%";
+      var s = "样本已加载：平均音高 " + Math.round(sample.mean) + " Hz · 波动 " +
+        sample.range.toFixed(1) + " 半音 · 有效帧 " + sample.voiced + "%";
+      if (sample.formants) s += " · 共振峰 " + sample.formants.map(function(f){ return Math.round(f); }).join("/");
+      else s += " · 共振峰未检出，用标准元音音色";
+      if (sample.trimmed) s += " · 已自动截取前 5 秒";
+      $("bpSampleInfo").textContent = s;
     }
   }
   $("bpModePreset").addEventListener("change", function(){ if (this.checked){ mode = "preset"; applyMode(); } });
@@ -186,7 +241,7 @@
     if (f) analyzeSample(f);
   });
 
-  /* ---------- 样本音高分析（自相关） ---------- */
+  /* ---------- 工具 ---------- */
   function medianFilter(arr, w){
     var out = arr.slice();
     for (var i = 0; i < arr.length; i++){
@@ -200,6 +255,13 @@
     }
     return out;
   }
+  function medianOf(arr){
+    var a = arr.slice();
+    a.sort(function(x,y){ return x - y; });
+    return a[Math.floor(a.length / 2)];
+  }
+
+  /* ---------- 样本：音高 + 共振峰 ---------- */
   async function analyzeSample(file){
     $("bpSampleInfo").textContent = "分析中…";
     try {
@@ -207,6 +269,16 @@
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       var ab = await ac.decodeAudioData(buf);
       var sr = ab.sampleRate;
+      var trimmed = false;
+      if (ab.duration > 6){
+        var cut = Math.floor(5 * sr);
+        if (ab.length > cut){
+          var nb = ac.createBuffer(ab.numberOfChannels, cut, sr);
+          for (var chn = 0; chn < ab.numberOfChannels; chn++) nb.copyToChannel(ab.getChannelData(chn).subarray(0, cut), chn);
+          ab = nb;
+          trimmed = true;
+        }
+      }
       var x;
       if (ab.numberOfChannels > 1){
         var l = ab.getChannelData(0), r = ab.getChannelData(1);
@@ -216,7 +288,8 @@
 
       var frame = 1024, hop = 512;
       var lo = Math.max(2, Math.floor(sr / 500)), hi = Math.floor(sr / 60);
-      var f0 = [], t = [], voiced = [];
+      var f0 = [], voiced = [], acc = new Float64Array(frame / 2 + 1), accN = 0;
+      var re = new Float64Array(frame), im = new Float64Array(frame);
       for (var s = 0; s + frame <= x.length; s += hop){
         var e = 0;
         for (var k = 0; k < frame; k++) e += x[s + k] * x[s + k];
@@ -236,8 +309,14 @@
         }
         var isVoiced = rms > 0.004 && bestCorr > 0.4;
         f0.push(isVoiced ? sr / best : NaN);
-        t.push(s / sr);
         voiced.push(isVoiced);
+        if (isVoiced){
+          for (var w = 0; w < frame; w++) re[w] = x[s + w] * (0.5 - 0.5 * Math.cos(2 * Math.PI * w / (frame - 1)));
+          for (var w2 = 0; w2 < frame; w2++) im[w2] = 0;
+          fftRadix2(re, im);
+          for (var b = 0; b <= frame / 2; b++) acc[b] += Math.sqrt(re[b] * re[b] + im[b] * im[b]);
+          accN++;
+        }
       }
 
       var voicedCount = 0;
@@ -252,12 +331,11 @@
       }
 
       var sm = medianFilter(f0, 2);
-      var vals = sm.filter(function(v){ return isFinite(v); });
+      var vals = sm.filter(function(v2){ return isFinite(v2); });
       vals.sort(function(a,b){ return a - b; });
       var mean = vals[Math.floor(vals.length / 2)];
 
-      var semis = [];
-      var lastGood = -1;
+      var semis = [], lastGood = -1;
       for (var g = 0; g < sm.length; g++){
         if (isFinite(sm[g])){
           semis.push(12 * Math.log2(sm[g] / mean));
@@ -266,22 +344,63 @@
           var next = -1;
           for (var n2 = g + 1; n2 < sm.length; n2++) if (isFinite(sm[n2])){ next = n2; break; }
           if (lastGood >= 0 && next >= 0){
-            var frac = (g - lastGood) / (next - lastGood);
-            semis.push(12 * Math.log2(sm[lastGood] / mean) * (1 - frac) + 12 * Math.log2(sm[next] / mean) * frac);
-          } else if (lastGood >= 0){
-            semis.push(12 * Math.log2(sm[lastGood] / mean));
-          } else if (next >= 0){
-            semis.push(12 * Math.log2(sm[next] / mean));
-          } else semis.push(0);
+            var fr = (g - lastGood) / (next - lastGood);
+            semis.push(12 * Math.log2(sm[lastGood] / mean) * (1 - fr) + 12 * Math.log2(sm[next] / mean) * fr);
+          } else if (lastGood >= 0) semis.push(12 * Math.log2(sm[lastGood] / mean));
+          else if (next >= 0) semis.push(12 * Math.log2(sm[next] / mean));
+          else semis.push(0);
         }
       }
       semis = medianFilter(semis, 2);
-
       var sorted = semis.slice().sort(function(a,b){ return a - b; });
-      var p5 = sorted[Math.floor(sorted.length * 0.05)];
-      var p95 = sorted[Math.floor(sorted.length * 0.95)];
+      var range = sorted[Math.floor(sorted.length * 0.95)] - sorted[Math.floor(sorted.length * 0.05)];
 
-      sample = { semis: semis, hop: hop / sr, mean: mean, range: p95 - p5, voiced: Math.round(ratio * 100) };
+      // 共振峰：倒谱包络
+      var formants = null;
+      try {
+        if (accN > 20){
+          var N = acc.length;
+          for (var i2 = 0; i2 < N; i2++) acc[i2] /= accN;
+          var fullN = 2 * (N - 1);
+          var cep = new Float64Array(fullN), cim = new Float64Array(fullN);
+          for (var i3 = 0; i3 < N; i3++) cep[i3] = Math.log(acc[i3] + 1e-10);
+          for (var i4 = 1; i4 < N - 1; i4++) cep[fullN - i4] = Math.log(acc[i4] + 1e-10);
+          fftRadix2(cep, cim);
+          for (var i5 = 0; i5 < fullN; i5++) cep[i5] /= fullN;
+          var lifter = 24;
+          for (var i6 = lifter; i6 < fullN - lifter; i6++) cep[i6] = 0;
+          var eim = new Float64Array(fullN);
+          fftRadix2(cep, eim);
+          var env = new Float64Array(N);
+          for (var i7 = 0; i7 < N; i7++) env[i7] = Math.exp(cep[i7]);
+          var binHz = sr / fullN;
+          var plo = Math.max(1, Math.floor(200 / binHz)), phi = Math.min(N - 1, Math.floor(4000 / binHz));
+          var seg = [];
+          for (var i8 = plo; i8 <= phi; i8++) seg.push(env[i8]);
+          var medE = medianOf(seg);
+          var sepB = Math.max(2, Math.floor(250 / binHz));
+          var peaks = [], pi = plo;
+          while (pi <= phi){
+            var wl = Math.max(plo, pi - sepB), wr = Math.min(phi, pi + sepB);
+            var m = wl, bv = -Infinity;
+            for (var k3 = wl; k3 <= wr; k3++) if (env[k3] > bv){ bv = env[k3]; m = k3; }
+            if (env[m] > medE * 1.3) peaks.push(m * binHz);
+            pi = m + sepB;
+          }
+          peaks.sort(function(a,b){ return a - b; });
+          var out = [];
+          for (var j = 0; j < peaks.length && out.length < 3; j++){
+            if (peaks[j] < 250) continue;
+            if (out.length && peaks[j] - out[out.length - 1] < 220) continue;
+            out.push(peaks[j]);
+          }
+          while (out.length < 3) out.push(2500);
+          if (out.length >= 2) formants = out;
+        }
+      } catch (e) { formants = null; }
+
+      sample = { semis: semis, hop: hop / sr, mean: mean, range: range,
+                 voiced: Math.round(ratio * 100), formants: formants, trimmed: trimmed };
       sampleVer++;
       applyMode();
     } catch (err){
@@ -298,8 +417,19 @@
     if (idx >= sample.semis.length) idx = sample.semis.length - 1;
     return sample.semis[idx] * P.blend;
   }
+  function effFormants(it){
+    var per = it.form;
+    if (mode === "sample" && sample && sample.formants && sample.formants.length === 3 && P.blend > 0){
+      return [
+        per[0] + (sample.formants[0] - per[0]) * P.blend,
+        per[1] + (sample.formants[1] - per[1]) * P.blend,
+        per[2] + (sample.formants[2] - per[2]) * P.blend
+      ];
+    }
+    return per;
+  }
 
-  /* ---------- 文本 / 音节时序 ---------- */
+  /* ---------- 文本 ---------- */
   var textEl = $("bpText");
   textEl.addEventListener("input", function(){
     $("bpCount").textContent = textEl.value.length + " / 200 字";
@@ -315,7 +445,7 @@
     var gap = P.gap;
     var dur = 150 / P.speed;
     var chars = text.replace(/\s+/g, "");
-    var items = [], total = 0, pending = 0, i, ch, it, tone;
+    var items = [], total = 0, pending = 0, i, ch, it;
     for (i = 0; i < chars.length; i++){
       ch = chars[i];
       if (/[，、；：,]/.test(ch)){ pending = Math.max(pending, gap * 3); continue; }
@@ -323,15 +453,15 @@
       var next = chars[i + 1] || "";
       var isEnd = i === chars.length - 1 || /[。！？!?．…]/.test(next);
       var isQ = /[？?]/.test(next);
-      tone = toneOf(ch);
+      var info = infoOf(ch);
       var df = 1;
-      if (tone === 0) df = 0.7;
-      else if (tone === 3) df = 1.3;
-      else if (tone === 2) df = 1.15;
-      else if (tone === 4) df = 1.1;
-      else if (tone < 0) df = 0.8;
+      if (info.tone === 0) df = 0.7;
+      else if (info.tone === 3) df = 1.3;
+      else if (info.tone === 2) df = 1.15;
+      else if (info.tone === 4) df = 1.1;
+      else if (info.tone < 0) df = 0.8;
       it = {
-        ch: ch, tone: tone,
+        ch: ch, tone: info.tone, form: info.form,
         t: total + pending,
         d: dur * df * (isEnd ? 1.3 : 1),
         end: isEnd, q: isQ
@@ -391,6 +521,22 @@
         f *= Math.pow(2, (P.vibA * Math.sin(2 * Math.PI * P.vibF * tt)) / 12);
         o.frequency.setValueAtTime(f, tt);
       }
+      // 共振峰上色（音色）
+      var chain = o;
+      if (P.form > 0.04){
+        var fq = effFormants(it);
+        var Q = 3 + P.form * 8;
+        for (var fi = 0; fi < 3; fi++){
+          if (fq[fi] > 80){
+            var bq = ctx.createBiquadFilter();
+            bq.type = "bandpass";
+            bq.frequency.value = fq[fi];
+            bq.Q.value = Q;
+            chain.connect(bq);
+            chain = bq;
+          }
+        }
+      }
       var g = ctx.createGain();
       var a = 0.006, dec = 0.02, rel = 0.03;
       g.gain.setValueAtTime(0.0001, t);
@@ -398,7 +544,7 @@
       g.gain.exponentialRampToValueAtTime(0.18, t + a + dec);
       g.gain.setValueAtTime(0.18, t + d - rel);
       g.gain.linearRampToValueAtTime(0.0001, t + d);
-      o.connect(g);
+      chain.connect(g);
       g.connect(master);
       o.start(t);
       o.stop(t + d + 0.01);
