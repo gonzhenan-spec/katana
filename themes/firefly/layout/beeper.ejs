@@ -163,16 +163,18 @@
   }
 
   /* ---------- 离线渲染 ---------- */
-  function render(items){
+  function render(tl){
+    var list = tl.items;
+    var ms = tl.ms;
     var sr = 44100;
-    var len = Math.ceil((items.ms / 1000) * sr) + Math.ceil(sr / 8);
+    var len = Math.max(1, Math.ceil((ms / 1000) * sr) + Math.ceil(sr / 8));
     var ctx = new OfflineAudioContext(1, len, sr);
     var master = ctx.createGain();
     master.gain.value = P.vol;
     master.connect(ctx.destination);
     var t0 = ctx.currentTime;
 
-    items.forEach(function(it, idx){
+    list.forEach(function(it, idx){
       var t = t0 + it.t / 1000;
       var d = it.d / 1000;
       var f = pitchAt(items, idx, items.length);
@@ -227,7 +229,7 @@
     var t0 = performance.now();
     try {
       var tl = buildTimeline(text);
-      var raw = await render(tl.items);
+      var raw = await render(tl);
       var buf = quantize(raw);
       lastBuffer = buf;
       setStatus("渲染完成，用时 " + Math.round(performance.now() - t0) + " ms");
