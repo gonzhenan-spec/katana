@@ -7,6 +7,11 @@
     .bp-hero p{margin:0;font-size:12.5px;color:#9C8A92;line-height:1.7}
     .bp-panel{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.8);border-radius:18px;box-shadow:0 6px 26px rgba(255,158,196,.1);padding:18px 20px;margin-bottom:16px}
     .bp-panel h2{margin:0 0 12px;font-size:13px;font-weight:700;color:#FF6FA5;letter-spacing:.02em}
+    .bp-mode{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+    .bp-mode label{display:flex;align-items:center;gap:6px;font-size:13px;color:#5d4750;cursor:pointer}
+    .bp-mode input[type=radio]{accent-color:#FF6FA5}
+    .bp-file-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .bp-info{font-size:12px;color:#b04f78;line-height:1.7;margin-top:8px;min-height:18px}
     .bp-text{width:100%;min-height:88px;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,158,196,.25);background:#fff;font-family:inherit;font-size:14px;line-height:1.8;color:#3A2B32;outline:none;resize:vertical}
     .bp-text:focus{border-color:#FF9EC4;box-shadow:0 0 0 3px rgba(255,158,196,.16)}
     .bp-samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
@@ -29,12 +34,33 @@
     .bp-wav{background:rgba(58,43,50,.88);color:#fff}
     .bp-status{font-size:12px;color:#9C8A92;margin-left:auto}
     .bp-note{margin-top:16px;font-size:11.5px;color:#b9a4ae;line-height:1.7;text-align:center}
+    .hidden{display:none !important}
     @media(max-width:640px){.bp-status{margin-left:0;width:100%;margin-top:8px}}
   </style>
 
   <div class="bp-hero">
     <h1>哔哔语音合成器</h1>
-    <p>复古芯片说话音效 · 风格对标动森。全部处理在你的浏览器本地完成，不上传、不调用任何 AI。</p>
+    <p>复古芯片说话音效 · 按汉字四声逐字生成 · 全部处理在浏览器本地完成，不上传、不调用任何 AI。</p>
+  </div>
+
+  <div class="bp-panel">
+    <h2>0 · 模式</h2>
+    <div class="bp-mode">
+      <label><input type="radio" name="bpMode" id="bpModePreset" checked> 预设语调（动森风）</label>
+      <label><input type="radio" name="bpMode" id="bpModeSample"> 参考语音样本</label>
+    </div>
+    <div id="bpSampleBox" class="hidden">
+      <div class="bp-file-row">
+        <input type="file" id="bpFile" accept="audio/*" />
+        <button class="bp-btn bp-stop" id="bpClear" style="padding:6px 14px">清除样本</button>
+      </div>
+      <div class="bp-info" id="bpSampleInfo">上传一段 2–5 秒人声（wav/mp3 均可）。只会提取说话的调子，不提取音色、不做人声克隆。</div>
+      <div class="bp-ctl" style="margin-top:10px">
+        <label>样本跟随度</label>
+        <input type="range" id="bpBlend" min="0" max="1" step="0.05" value="0.7">
+        <span class="val" id="bpBlendV">70%</span>
+      </div>
+    </div>
   </div>
 
   <div class="bp-panel">
@@ -54,10 +80,10 @@
     <div class="bp-grid">
       <div class="bp-ctl"><label>基础音高</label><input type="range" id="bpBase" min="90" max="500" step="1" value="220"><span class="val" id="bpBaseV">220 Hz</span></div>
       <div class="bp-ctl"><label>语速</label><input type="range" id="bpSpeed" min="0.5" max="2" step="0.05" value="1"><span class="val" id="bpSpeedV">1.0×</span></div>
-      <div class="bp-ctl"><label>语调起伏</label><input type="range" id="bpRange" min="1" max="10" step="0.5" value="5"><span class="val" id="bpRangeV">5</span></div>
+      <div class="bp-ctl"><label>语调起伏</label><input type="range" id="bpRange" min="1" max="12" step="0.5" value="7"><span class="val" id="bpRangeV">7</span></div>
       <div class="bp-ctl"><label>波形</label><select id="bpWave"><option value="square" selected>方波</option><option value="triangle">三角波</option><option value="sawtooth">锯齿波</option><option value="sine">正弦波</option></select></div>
       <div class="bp-ctl"><label>颤音频率</label><input type="range" id="bpVibF" min="0" max="14" step="0.5" value="5"><span class="val" id="bpVibFV">5 Hz</span></div>
-      <div class="bp-ctl"><label>颤音深度</label><input type="range" id="bpVibA" min="0" max="2" step="0.05" value="0.4"><span class="val" id="bpVibAV">0.4</span></div>
+      <div class="bp-ctl"><label>颤音深度</label><input type="range" id="bpVibA" min="0" max="2" step="0.05" value="0.3"><span class="val" id="bpVibAV">0.3</span></div>
       <div class="bp-ctl"><label>量化比特</label><input type="range" id="bpBits" min="3" max="8" step="1" value="5"><span class="val" id="bpBitsV">5 bit</span></div>
       <div class="bp-ctl"><label>字间停顿</label><input type="range" id="bpGap" min="0" max="150" step="5" value="35"><span class="val" id="bpGapV">35 ms</span></div>
       <div class="bp-ctl"><label>音量</label><input type="range" id="bpVol" min="0" max="1" step="0.05" value="0.8"><span class="val" id="bpVolV">80%</span></div>
@@ -70,9 +96,10 @@
     </div>
   </div>
 
-  <div class="bp-note">所有音频处理均在浏览器本地完成：文字拆分、音高曲线、波形合成、量化失真、WAV 导出，不经过任何服务器。</div>
+  <div class="bp-note">逐字生成：每个汉字按它的四声画出对应的哔声（一声平 / 二声升 / 三声折 / 四声降 / 轻声低短），叠加整句语调走向。<br>样本模式只匹配说话的音高调子，哔哔音色无法克隆成真人声音。所有处理均在本地浏览器完成。</div>
 </div>
 
+<script src="/js/tone-map.js"></script>
 <script>
 (function(){
   "use strict";
@@ -80,18 +107,36 @@
   var ac = null;
   var srcNode = null;
   var lastBuffer = null;
+  var lastSig = "";
+  var sampleVer = 0;
+  var sample = null;
+  var TONES = null;
 
   var P = {
-    base: 220, speed: 1, range: 5, wave: "square",
-    vibF: 5, vibA: 0.4, bits: 5, gap: 35, vol: 0.8
+    base: 220, speed: 1, range: 7, wave: "square",
+    vibF: 5, vibA: 0.3, bits: 5, gap: 35, vol: 0.8, blend: 0.7
   };
 
-  /* ---------- 参数恢复 ---------- */
   try {
     var saved = JSON.parse(localStorage.getItem("beeperParams") || "{}");
     for (var k in saved) if (k in P) P[k] = saved[k];
   } catch (e) {}
 
+  /* ---------- 四声表 ---------- */
+  function parseTones(){
+    var raw = window.__TONE_MAP || "";
+    TONES = new Int8Array(0x9FA5 - 0x4E00 + 1);
+    for (var i = 0; i + 5 <= raw.length; i += 5){
+      TONES[parseInt(raw.slice(i, i + 4), 36) - 0x4E00] = +raw[i + 4];
+    }
+  }
+  function toneOf(ch){
+    var c = ch.charCodeAt(0);
+    if (TONES && c >= 0x4E00 && c <= 0x9FA5) return TONES[c - 0x4E00];
+    return -1;
+  }
+
+  /* ---------- 参数绑定 ---------- */
   function bindSlider(id, vid, fmt, key){
     var el = $(id);
     el.value = P[key];
@@ -105,19 +150,156 @@
   function save(){
     try { localStorage.setItem("beeperParams", JSON.stringify(P)); } catch (e) {}
   }
-
   bindSlider("bpBase","bpBaseV",function(v){return v+" Hz";},"base");
-  bindSlider("bpSpeed","bpSpeedV",function(v){return v.toFixed(2)+"×";},"speed");
+  bindSlider("bpSpeed","bpSpeedV",function(v){return v.toFixed(2)+"x";},"speed");
   bindSlider("bpRange","bpRangeV",function(v){return v;},"range");
   bindSlider("bpVibF","bpVibFV",function(v){return v+" Hz";},"vibF");
   bindSlider("bpVibA","bpVibAV",function(v){return v.toFixed(2);},"vibA");
   bindSlider("bpBits","bpBitsV",function(v){return v+" bit";},"bits");
   bindSlider("bpGap","bpGapV",function(v){return v+" ms";},"gap");
   bindSlider("bpVol","bpVolV",function(v){return Math.round(v*100)+"%";},"vol");
+  bindSlider("bpBlend","bpBlendV",function(v){return Math.round(v*100)+"%";},"blend");
   $("bpWave").value = P.wave;
   $("bpWave").addEventListener("change", function(){ P.wave = this.value; save(); });
 
-  /* ---------- 文本 ---------- */
+  /* ---------- 模式 ---------- */
+  var mode = "preset";
+  function applyMode(){
+    var sampleMode = mode === "sample";
+    $("bpSampleBox").classList.toggle("hidden", !sampleMode);
+    if (sampleMode && sample){
+      $("bpSampleInfo").textContent =
+        "样本已加载：平均音高 " + Math.round(sample.mean) + " Hz · 波动 " +
+        sample.range.toFixed(1) + " 半音 · 有效音高帧 " + sample.voiced + "%";
+    }
+  }
+  $("bpModePreset").addEventListener("change", function(){ if (this.checked){ mode = "preset"; applyMode(); } });
+  $("bpModeSample").addEventListener("change", function(){ if (this.checked){ mode = "sample"; applyMode(); } });
+  $("bpClear").addEventListener("click", function(){
+    sample = null;
+    $("bpFile").value = "";
+    $("bpSampleInfo").textContent = "已清除样本，当前使用预设语调。";
+    sampleVer++;
+  });
+  $("bpFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if (f) analyzeSample(f);
+  });
+
+  /* ---------- 样本音高分析（自相关） ---------- */
+  function medianFilter(arr, w){
+    var out = arr.slice();
+    for (var i = 0; i < arr.length; i++){
+      var lo = Math.max(0, i - w), hi = Math.min(arr.length - 1, i + w);
+      var win = [];
+      for (var j = lo; j <= hi; j++) if (isFinite(arr[j])) win.push(arr[j]);
+      if (win.length){
+        win.sort(function(a,b){ return a - b; });
+        out[i] = win[Math.floor(win.length / 2)];
+      } else out[i] = NaN;
+    }
+    return out;
+  }
+  async function analyzeSample(file){
+    $("bpSampleInfo").textContent = "分析中…";
+    try {
+      var buf = await file.arrayBuffer();
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var ab = await ac.decodeAudioData(buf);
+      var sr = ab.sampleRate;
+      var x;
+      if (ab.numberOfChannels > 1){
+        var l = ab.getChannelData(0), r = ab.getChannelData(1);
+        x = new Float32Array(l.length);
+        for (var i = 0; i < l.length; i++) x[i] = (l[i] + r[i]) / 2;
+      } else x = ab.getChannelData(0);
+
+      var frame = 1024, hop = 512;
+      var lo = Math.max(2, Math.floor(sr / 500)), hi = Math.floor(sr / 60);
+      var f0 = [], t = [], voiced = [];
+      for (var s = 0; s + frame <= x.length; s += hop){
+        var e = 0;
+        for (var k = 0; k < frame; k++) e += x[s + k] * x[s + k];
+        var rms = Math.sqrt(e / frame);
+        var best = 0, bestCorr = 0;
+        if (rms > 0.004){
+          for (var lag = lo; lag <= hi; lag++){
+            var n0 = frame - lag, sum = 0, e1 = 0, e2 = 0;
+            for (var k2 = 0; k2 < n0; k2++){
+              sum += x[s + k2] * x[s + k2 + lag];
+              e1 += x[s + k2] * x[s + k2];
+              e2 += x[s + k2 + lag] * x[s + k2 + lag];
+            }
+            var corr = e1 > 0 && e2 > 0 ? sum / Math.sqrt(e1 * e2) : 0;
+            if (corr > bestCorr){ bestCorr = corr; best = lag; }
+          }
+        }
+        var isVoiced = rms > 0.004 && bestCorr > 0.4;
+        f0.push(isVoiced ? sr / best : NaN);
+        t.push(s / sr);
+        voiced.push(isVoiced);
+      }
+
+      var voicedCount = 0;
+      for (var v = 0; v < voiced.length; v++) if (voiced[v]) voicedCount++;
+      var ratio = voicedCount / voiced.length;
+
+      if (ratio < 0.35){
+        sample = null;
+        $("bpSampleInfo").textContent = "样本音高检测失败（噪音或非人声），已回退预设语调。换个安静清晰的样本试试。";
+        sampleVer++;
+        return;
+      }
+
+      var sm = medianFilter(f0, 2);
+      var vals = sm.filter(function(v){ return isFinite(v); });
+      vals.sort(function(a,b){ return a - b; });
+      var mean = vals[Math.floor(vals.length / 2)];
+
+      var semis = [];
+      var lastGood = -1;
+      for (var g = 0; g < sm.length; g++){
+        if (isFinite(sm[g])){
+          semis.push(12 * Math.log2(sm[g] / mean));
+          lastGood = g;
+        } else {
+          var next = -1;
+          for (var n2 = g + 1; n2 < sm.length; n2++) if (isFinite(sm[n2])){ next = n2; break; }
+          if (lastGood >= 0 && next >= 0){
+            var frac = (g - lastGood) / (next - lastGood);
+            semis.push(12 * Math.log2(sm[lastGood] / mean) * (1 - frac) + 12 * Math.log2(sm[next] / mean) * frac);
+          } else if (lastGood >= 0){
+            semis.push(12 * Math.log2(sm[lastGood] / mean));
+          } else if (next >= 0){
+            semis.push(12 * Math.log2(sm[next] / mean));
+          } else semis.push(0);
+        }
+      }
+      semis = medianFilter(semis, 2);
+
+      var sorted = semis.slice().sort(function(a,b){ return a - b; });
+      var p5 = sorted[Math.floor(sorted.length * 0.05)];
+      var p95 = sorted[Math.floor(sorted.length * 0.95)];
+
+      sample = { semis: semis, hop: hop / sr, mean: mean, range: p95 - p5, voiced: Math.round(ratio * 100) };
+      sampleVer++;
+      applyMode();
+    } catch (err){
+      sample = null;
+      $("bpSampleInfo").textContent = "样本解析失败：" + err.message + "，已回退预设语调。";
+      sampleVer++;
+    }
+  }
+
+  function sampleOffsetAt(time){
+    if (!sample || mode !== "sample") return 0;
+    var idx = Math.floor(time / sample.hop);
+    if (idx < 0) idx = 0;
+    if (idx >= sample.semis.length) idx = sample.semis.length - 1;
+    return sample.semis[idx] * P.blend;
+  }
+
+  /* ---------- 文本 / 音节时序 ---------- */
   var textEl = $("bpText");
   textEl.addEventListener("input", function(){
     $("bpCount").textContent = textEl.value.length + " / 200 字";
@@ -129,23 +311,30 @@
     });
   });
 
-  /* ---------- 音节时序 ---------- */
   function buildTimeline(text){
     var gap = P.gap;
     var dur = 150 / P.speed;
     var chars = text.replace(/\s+/g, "");
-    var items = [], total = 0, pending = 0, i, ch, it;
+    var items = [], total = 0, pending = 0, i, ch, it, tone;
     for (i = 0; i < chars.length; i++){
       ch = chars[i];
       if (/[，、；：,]/.test(ch)){ pending = Math.max(pending, gap * 3); continue; }
-      if (/[。！？!?．]/.test(ch)){ pending = Math.max(pending, gap * 6); continue; }
-      var next = chars[i+1] || "";
+      if (/[。！？!?．…]/.test(ch)){ pending = Math.max(pending, gap * 6); continue; }
+      var next = chars[i + 1] || "";
+      var isEnd = i === chars.length - 1 || /[。！？!?．…]/.test(next);
+      var isQ = /[？?]/.test(next);
+      tone = toneOf(ch);
+      var df = 1;
+      if (tone === 0) df = 0.7;
+      else if (tone === 3) df = 1.3;
+      else if (tone === 2) df = 1.15;
+      else if (tone === 4) df = 1.1;
+      else if (tone < 0) df = 0.8;
       it = {
-        ch: ch,
+        ch: ch, tone: tone,
         t: total + pending,
-        d: dur * (/[。！？!?．]/.test(next) ? 1.35 : 1),
-        end: i === chars.length - 1 || /[。！？!?．]/.test(next),
-        q: /[？?]/.test(next)
+        d: dur * df * (isEnd ? 1.3 : 1),
+        end: isEnd, q: isQ
       };
       items.push(it);
       total = it.t + it.d + gap;
@@ -154,12 +343,26 @@
     return { items: items, ms: total };
   }
 
-  function pitchAt(items, idx, n){
+  function toneSt(tone, frac){
+    if (tone === 1) return 0;
+    if (tone === 2) return -1.5 + 3.0 * frac;
+    if (tone === 3) return frac < 0.4 ? -3.2 * (frac / 0.4) : -3.2 + 4.6 * ((frac - 0.4) / 0.6);
+    if (tone === 4) return 2.6 - 5.2 * frac;
+    if (tone === 0) return -1.4;
+    return 0;
+  }
+
+  function stAt(list, idx, frac, time){
+    var n = list.length;
     var prog = n > 1 ? idx / (n - 1) : 0;
-    var st = (-0.35 + 1.3 * prog) * P.range;
-    if (items[idx].end) st -= P.range * 0.55;
-    if (items[idx].q) st += P.range * 0.35;
-    return P.base * Math.pow(2, st / 12);
+    var st = (prog * 1.15 - 0.35) * P.range * 0.85;
+    if (list[idx].end && !list[idx].q) st -= P.range * 0.65;
+    if (list[idx].q) st += P.range * 0.45;
+    st += toneSt(list[idx].tone, frac);
+    st += sampleOffsetAt(time);
+    if (st > 14) st = 14;
+    if (st < -14) st = -14;
+    return st;
   }
 
   /* ---------- 离线渲染 ---------- */
@@ -177,14 +380,16 @@
     list.forEach(function(it, idx){
       var t = t0 + it.t / 1000;
       var d = it.d / 1000;
-      var f = pitchAt(list, idx, list.length);
       var o = ctx.createOscillator();
       o.type = P.wave;
-      var steps = Math.max(2, Math.ceil(d * 200));
+      var steps = Math.max(2, Math.ceil(d * 250));
       for (var s = 0; s < steps; s++){
-        var tt = t + s * d / steps;
-        var ff = f * Math.pow(2, (P.vibA * Math.sin(2 * Math.PI * P.vibF * tt)) / 12);
-        o.frequency.setValueAtTime(ff, tt);
+        var frac = s / (steps - 1);
+        var tt = t + frac * d;
+        var st = stAt(list, idx, frac, it.t / 1000 + frac * it.d / 1000);
+        var f = P.base * Math.pow(2, st / 12);
+        f *= Math.pow(2, (P.vibA * Math.sin(2 * Math.PI * P.vibF * tt)) / 12);
+        o.frequency.setValueAtTime(f, tt);
       }
       var g = ctx.createGain();
       var a = 0.006, dec = 0.02, rel = 0.03;
@@ -242,12 +447,23 @@
     }
   }
 
-  $("bpPlay").addEventListener("click", async function(){
-    var buf = lastBuffer;
-    if (!buf){
-      buf = await produce();
-      if (!buf) return;
+  function sig(){
+    return textEl.value.trim() + "|" + JSON.stringify(P) + "|" + mode + "|" + sampleVer;
+  }
+
+  async function ensureFresh(){
+    var s = sig();
+    if (s !== lastSig){
+      var buf = await produce();
+      if (buf) lastSig = s;
+      return buf;
     }
+    return lastBuffer;
+  }
+
+  $("bpPlay").addEventListener("click", async function(){
+    var buf = await ensureFresh();
+    if (!buf) return;
     stop();
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     srcNode = ac.createBufferSource();
@@ -263,11 +479,8 @@
   $("bpStop").addEventListener("click", stop);
 
   $("bpWav").addEventListener("click", async function(){
-    var buf = lastBuffer;
-    if (!buf){
-      buf = await produce();
-      if (!buf) return;
-    }
+    var buf = await ensureFresh();
+    if (!buf) return;
     var data = buf.getChannelData(0);
     var wav = encodeWav(data, buf.sampleRate);
     var blob = new Blob([wav], { type: "audio/wav" });
@@ -303,5 +516,9 @@
     }
     return buf;
   }
+
+  /* ---------- 启动 ---------- */
+  parseTones();
+  applyMode();
 })();
 </script>
