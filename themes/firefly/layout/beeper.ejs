@@ -177,7 +177,7 @@
     list.forEach(function(it, idx){
       var t = t0 + it.t / 1000;
       var d = it.d / 1000;
-      var f = pitchAt(items, idx, items.length);
+      var f = pitchAt(list, idx, list.length);
       var o = ctx.createOscillator();
       o.type = P.wave;
       var steps = Math.max(2, Math.ceil(d * 200));
