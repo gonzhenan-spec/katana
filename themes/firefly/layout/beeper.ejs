@@ -1,0 +1,305 @@
+<div class="beeper-page">
+  <style>
+    .beeper-page{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,3vw,24px)}
+    .beeper-page *{box-sizing:border-box}
+    .bp-hero{margin-bottom:22px}
+    .bp-hero h1{font-size:clamp(22px,3.6vw,30px);letter-spacing:-.02em;margin:0 0 6px}
+    .bp-hero p{margin:0;font-size:12.5px;color:#9C8A92;line-height:1.7}
+    .bp-panel{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.8);border-radius:18px;box-shadow:0 6px 26px rgba(255,158,196,.1);padding:18px 20px;margin-bottom:16px}
+    .bp-panel h2{margin:0 0 12px;font-size:13px;font-weight:700;color:#FF6FA5;letter-spacing:.02em}
+    .bp-text{width:100%;min-height:88px;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,158,196,.25);background:#fff;font-family:inherit;font-size:14px;line-height:1.8;color:#3A2B32;outline:none;resize:vertical}
+    .bp-text:focus{border-color:#FF9EC4;box-shadow:0 0 0 3px rgba(255,158,196,.16)}
+    .bp-samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+    .bp-sample{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid rgba(255,158,196,.35);background:#fff;color:#b04f78;cursor:pointer;font-family:inherit;transition:all .16s}
+    .bp-sample:hover{background:#FF9EC4;color:#fff;border-color:#FF9EC4}
+    .bp-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:#b9a4ae}
+    .bp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:11px 20px}
+    .bp-ctl{display:flex;align-items:center;gap:9px}
+    .bp-ctl label{font-size:12px;color:#5d4750;min-width:74px;flex-shrink:0}
+    .bp-ctl input[type=range]{flex:1;accent-color:#FF6FA5;height:4px}
+    .bp-ctl .val{font-size:11.5px;color:#FF6FA5;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+    .bp-ctl select{flex:1;padding:6px 9px;border-radius:9px;border:1px solid rgba(255,158,196,.28);background:#fff;font-family:inherit;font-size:12.5px;color:#3A2B32;outline:none}
+    .bp-ctl select:focus{border-color:#FF9EC4}
+    .bp-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+    .bp-btn{font-family:inherit;font-size:13.5px;font-weight:600;padding:10px 22px;border-radius:13px;border:none;cursor:pointer;transition:transform .16s cubic-bezier(.22,.61,.36,1),box-shadow .2s}
+    .bp-btn:active{transform:scale(.97)}
+    .bp-btn:disabled{opacity:.45;cursor:not-allowed}
+    .bp-play{background:linear-gradient(135deg,#FF9EC4,#FF6FA5);color:#fff;box-shadow:0 4px 14px rgba(255,111,165,.32)}
+    .bp-stop{background:rgba(255,158,196,.16);color:#FF6FA5}
+    .bp-wav{background:rgba(58,43,50,.88);color:#fff}
+    .bp-status{font-size:12px;color:#9C8A92;margin-left:auto}
+    .bp-note{margin-top:16px;font-size:11.5px;color:#b9a4ae;line-height:1.7;text-align:center}
+    @media(max-width:640px){.bp-status{margin-left:0;width:100%;margin-top:8px}}
+  </style>
+
+  <div class="bp-hero">
+    <h1>哔哔语音合成器</h1>
+    <p>复古芯片说话音效 · 风格对标动森。全部处理在你的浏览器本地完成，不上传、不调用任何 AI。</p>
+  </div>
+
+  <div class="bp-panel">
+    <h2>1 · 输入文本</h2>
+    <textarea class="bp-text" id="bpText" maxlength="200" placeholder="输入要让它说的话，比如：你好呀，今天过得怎么样？"></textarea>
+    <div class="bp-samples">
+      <button class="bp-sample" data-s="你好呀，今天过得怎么样？">问好</button>
+      <button class="bp-sample" data-s="欢迎来到我的小岛，大家要好好相处哦！">欢迎</button>
+      <button class="bp-sample" data-s="嘿嘿，找到好东西了，送给你啦～">送礼物</button>
+      <button class="bp-sample" data-s="晚上好，今晚的月色真美呀。">夜景</button>
+    </div>
+    <div class="bp-meta"><span id="bpCount">0 / 200 字</span></div>
+  </div>
+
+  <div class="bp-panel">
+    <h2>2 · 声音参数（实时生效）</h2>
+    <div class="bp-grid">
+      <div class="bp-ctl"><label>基础音高</label><input type="range" id="bpBase" min="90" max="500" step="1" value="220"><span class="val" id="bpBaseV">220 Hz</span></div>
+      <div class="bp-ctl"><label>语速</label><input type="range" id="bpSpeed" min="0.5" max="2" step="0.05" value="1"><span class="val" id="bpSpeedV">1.0×</span></div>
+      <div class="bp-ctl"><label>语调起伏</label><input type="range" id="bpRange" min="1" max="10" step="0.5" value="5"><span class="val" id="bpRangeV">5</span></div>
+      <div class="bp-ctl"><label>波形</label><select id="bpWave"><option value="square" selected>方波</option><option value="triangle">三角波</option><option value="sawtooth">锯齿波</option><option value="sine">正弦波</option></select></div>
+      <div class="bp-ctl"><label>颤音频率</label><input type="range" id="bpVibF" min="0" max="14" step="0.5" value="5"><span class="val" id="bpVibFV">5 Hz</span></div>
+      <div class="bp-ctl"><label>颤音深度</label><input type="range" id="bpVibA" min="0" max="2" step="0.05" value="0.4"><span class="val" id="bpVibAV">0.4</span></div>
+      <div class="bp-ctl"><label>量化比特</label><input type="range" id="bpBits" min="3" max="8" step="1" value="5"><span class="val" id="bpBitsV">5 bit</span></div>
+      <div class="bp-ctl"><label>字间停顿</label><input type="range" id="bpGap" min="0" max="150" step="5" value="35"><span class="val" id="bpGapV">35 ms</span></div>
+      <div class="bp-ctl"><label>音量</label><input type="range" id="bpVol" min="0" max="1" step="0.05" value="0.8"><span class="val" id="bpVolV">80%</span></div>
+    </div>
+    <div class="bp-actions">
+      <button class="bp-btn bp-play" id="bpPlay">▶ 播放</button>
+      <button class="bp-btn bp-stop" id="bpStop">■ 停止</button>
+      <button class="bp-btn bp-wav" id="bpWav">↓ 导出 WAV</button>
+      <span class="bp-status" id="bpStatus"></span>
+    </div>
+  </div>
+
+  <div class="bp-note">所有音频处理均在浏览器本地完成：文字拆分、音高曲线、波形合成、量化失真、WAV 导出，不经过任何服务器。</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var ac = null;
+  var srcNode = null;
+  var lastBuffer = null;
+
+  var P = {
+    base: 220, speed: 1, range: 5, wave: "square",
+    vibF: 5, vibA: 0.4, bits: 5, gap: 35, vol: 0.8
+  };
+
+  /* ---------- 参数恢复 ---------- */
+  try {
+    var saved = JSON.parse(localStorage.getItem("beeperParams") || "{}");
+    for (var k in saved) if (k in P) P[k] = saved[k];
+  } catch (e) {}
+
+  function bindSlider(id, vid, fmt, key){
+    var el = $(id);
+    el.value = P[key];
+    $(vid).textContent = fmt(P[key]);
+    el.addEventListener("input", function(){
+      P[key] = parseFloat(el.value);
+      $(vid).textContent = fmt(P[key]);
+      save();
+    });
+  }
+  function save(){
+    try { localStorage.setItem("beeperParams", JSON.stringify(P)); } catch (e) {}
+  }
+
+  bindSlider("bpBase","bpBaseV",function(v){return v+" Hz";},"base");
+  bindSlider("bpSpeed","bpSpeedV",function(v){return v.toFixed(2)+"×";},"speed");
+  bindSlider("bpRange","bpRangeV",function(v){return v;},"range");
+  bindSlider("bpVibF","bpVibFV",function(v){return v+" Hz";},"vibF");
+  bindSlider("bpVibA","bpVibAV",function(v){return v.toFixed(2);},"vibA");
+  bindSlider("bpBits","bpBitsV",function(v){return v+" bit";},"bits");
+  bindSlider("bpGap","bpGapV",function(v){return v+" ms";},"gap");
+  bindSlider("bpVol","bpVolV",function(v){return Math.round(v*100)+"%";},"vol");
+  $("bpWave").value = P.wave;
+  $("bpWave").addEventListener("change", function(){ P.wave = this.value; save(); });
+
+  /* ---------- 文本 ---------- */
+  var textEl = $("bpText");
+  textEl.addEventListener("input", function(){
+    $("bpCount").textContent = textEl.value.length + " / 200 字";
+  });
+  document.querySelectorAll(".bp-sample").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      textEl.value = btn.dataset.s;
+      $("bpCount").textContent = textEl.value.length + " / 200 字";
+    });
+  });
+
+  /* ---------- 音节时序 ---------- */
+  function buildTimeline(text){
+    var gap = P.gap;
+    var dur = 150 / P.speed;
+    var chars = text.replace(/\s+/g, "");
+    var items = [], total = 0, pending = 0, i, ch, it;
+    for (i = 0; i < chars.length; i++){
+      ch = chars[i];
+      if (/[，、；：,]/.test(ch)){ pending = Math.max(pending, gap * 3); continue; }
+      if (/[。！？!?．]/.test(ch)){ pending = Math.max(pending, gap * 6); continue; }
+      var next = chars[i+1] || "";
+      it = {
+        ch: ch,
+        t: total + pending,
+        d: dur * (/[。！？!?．]/.test(next) ? 1.35 : 1),
+        end: i === chars.length - 1 || /[。！？!?．]/.test(next),
+        q: /[？?]/.test(next)
+      };
+      items.push(it);
+      total = it.t + it.d + gap;
+      pending = 0;
+    }
+    return { items: items, ms: total };
+  }
+
+  function pitchAt(items, idx, n){
+    var prog = n > 1 ? idx / (n - 1) : 0;
+    var st = (-0.35 + 1.3 * prog) * P.range;
+    if (items[idx].end) st -= P.range * 0.55;
+    if (items[idx].q) st += P.range * 0.35;
+    return P.base * Math.pow(2, st / 12);
+  }
+
+  /* ---------- 离线渲染 ---------- */
+  function render(items){
+    var sr = 44100;
+    var len = Math.ceil((items.ms / 1000) * sr) + Math.ceil(sr / 8);
+    var ctx = new OfflineAudioContext(1, len, sr);
+    var master = ctx.createGain();
+    master.gain.value = P.vol;
+    master.connect(ctx.destination);
+    var t0 = ctx.currentTime;
+
+    items.forEach(function(it, idx){
+      var t = t0 + it.t / 1000;
+      var d = it.d / 1000;
+      var f = pitchAt(items, idx, items.length);
+      var o = ctx.createOscillator();
+      o.type = P.wave;
+      var steps = Math.max(2, Math.ceil(d * 200));
+      for (var s = 0; s < steps; s++){
+        var tt = t + s * d / steps;
+        var ff = f * Math.pow(2, (P.vibA * Math.sin(2 * Math.PI * P.vibF * tt)) / 12);
+        o.frequency.setValueAtTime(ff, tt);
+      }
+      var g = ctx.createGain();
+      var a = 0.006, dec = 0.02, rel = 0.03;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.9, t + a);
+      g.gain.exponentialRampToValueAtTime(0.18, t + a + dec);
+      g.gain.setValueAtTime(0.18, t + d - rel);
+      g.gain.linearRampToValueAtTime(0.0001, t + d);
+      o.connect(g);
+      g.connect(master);
+      o.start(t);
+      o.stop(t + d + 0.01);
+    });
+    return ctx.startRendering();
+  }
+
+  function quantize(buf){
+    var data = buf.getChannelData(0);
+    var lev = Math.pow(2, P.bits - 1);
+    var out = new Float32Array(data.length);
+    for (var i = 0; i < data.length; i++){
+      var v = data[i];
+      if (v > 1) v = 1; if (v < -1) v = -1;
+      out[i] = Math.round(v * lev) / lev;
+    }
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    var nb = ac.createBuffer(1, out.length, 44100);
+    nb.copyToChannel(out, 0);
+    return nb;
+  }
+
+  function setStatus(t){ $("bpStatus").textContent = t || ""; }
+  function setBusy(b){
+    $("bpPlay").disabled = b; $("bpWav").disabled = b;
+  }
+
+  async function produce(){
+    var text = textEl.value.trim();
+    if (!text){ setStatus("先输入一些文字"); return null; }
+    setBusy(true);
+    setStatus("渲染中…");
+    var t0 = performance.now();
+    try {
+      var tl = buildTimeline(text);
+      var raw = await render(tl.items);
+      var buf = quantize(raw);
+      lastBuffer = buf;
+      setStatus("渲染完成，用时 " + Math.round(performance.now() - t0) + " ms");
+      return buf;
+    } catch (e) {
+      setStatus("出错了：" + e.message);
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  $("bpPlay").addEventListener("click", async function(){
+    var buf = lastBuffer;
+    if (!buf){
+      buf = await produce();
+      if (!buf) return;
+    }
+    stop();
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    srcNode = ac.createBufferSource();
+    srcNode.buffer = buf;
+    srcNode.connect(ac.destination);
+    srcNode.onended = function(){ srcNode = null; };
+    srcNode.start();
+  });
+
+  function stop(){
+    if (srcNode){ try { srcNode.stop(); } catch (e) {} srcNode = null; }
+  }
+  $("bpStop").addEventListener("click", stop);
+
+  $("bpWav").addEventListener("click", async function(){
+    var buf = lastBuffer;
+    if (!buf){
+      buf = await produce();
+      if (!buf) return;
+    }
+    var data = buf.getChannelData(0);
+    var wav = encodeWav(data, buf.sampleRate);
+    var blob = new Blob([wav], { type: "audio/wav" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "beeper.wav";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    setStatus("WAV 已导出");
+  });
+
+  function encodeWav(samples, sr){
+    var n = samples.length;
+    var buf = new ArrayBuffer(44 + n * 2);
+    var dv = new DataView(buf);
+    function wstr(off, s){ for (var i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); }
+    wstr(0, "RIFF");
+    dv.setUint32(4, 36 + n * 2, true);
+    wstr(8, "WAVE");
+    wstr(12, "fmt ");
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true);
+    dv.setUint32(28, sr * 2, true);
+    dv.setUint16(32, 2, true);
+    dv.setUint16(34, 16, true);
+    wstr(36, "data");
+    dv.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++){
+      var v = Math.max(-1, Math.min(1, samples[i]));
+      dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+    }
+    return buf;
+  }
+})();
+</script>

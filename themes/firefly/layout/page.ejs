@@ -20,6 +20,10 @@ var friendsConfig = theme.friends || theme.links || {};
       <% if (pageType === 'nav') { %>
         <%- partial('nav') %>
 
+      <!-- ===== Beeper / 哔哔合成器 ===== -->
+      <% } else if (pageType === 'beeper') { %>
+        <%- partial('beeper') %>
+
       <!-- ===== About Page ===== -->
       <% } else if (pageType === 'about') { %>
         <!-- Profile widget -->
