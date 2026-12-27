@@ -521,31 +521,45 @@
         f *= Math.pow(2, (P.vibA * Math.sin(2 * Math.PI * P.vibF * tt)) / 12);
         o.frequency.setValueAtTime(f, tt);
       }
-      // 共振峰上色（音色）
-      var chain = o;
+      // 包络
+      var gEnv = ctx.createGain();
+      var a = 0.006, dec = 0.02, rel = 0.03;
+      gEnv.gain.setValueAtTime(0.0001, t);
+      gEnv.gain.linearRampToValueAtTime(0.9, t + a);
+      gEnv.gain.exponentialRampToValueAtTime(0.18, t + a + dec);
+      gEnv.gain.setValueAtTime(0.18, t + d - rel);
+      gEnv.gain.linearRampToValueAtTime(0.0001, t + d);
+      gEnv.connect(master);
+
+      // 干声：保证始终有声音
+      var gDry = ctx.createGain();
+      gDry.gain.value = Math.max(0.25, 1 - P.form * 0.6);
+      o.connect(gDry);
+      gDry.connect(gEnv);
+
+      // 湿声：共振峰上色（peaking 提升，不用 bandpass 截断）
       if (P.form > 0.04){
         var fq = effFormants(it);
-        var Q = 3 + P.form * 8;
+        var Q = 4 + P.form * 5;
+        var pg = 5 + P.form * 12;
+        var chain = o;
         for (var fi = 0; fi < 3; fi++){
           if (fq[fi] > 80){
             var bq = ctx.createBiquadFilter();
-            bq.type = "bandpass";
+            bq.type = "peaking";
             bq.frequency.value = fq[fi];
             bq.Q.value = Q;
+            bq.gain.value = pg;
             chain.connect(bq);
             chain = bq;
           }
         }
+        var gWet = ctx.createGain();
+        gWet.gain.value = P.form * 0.55;
+        chain.connect(gWet);
+        gWet.connect(gEnv);
       }
-      var g = ctx.createGain();
-      var a = 0.006, dec = 0.02, rel = 0.03;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.9, t + a);
-      g.gain.exponentialRampToValueAtTime(0.18, t + a + dec);
-      g.gain.setValueAtTime(0.18, t + d - rel);
-      g.gain.linearRampToValueAtTime(0.0001, t + d);
-      chain.connect(g);
-      g.connect(master);
+
       o.start(t);
       o.stop(t + d + 0.01);
     });
